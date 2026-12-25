@@ -90,7 +90,7 @@ Describe 'chezmoi apply, twice' {
         @{ Name = 'an unknown value'; Add = @('    color = "x"'); Fixture = 'homelab'; Drop = @(); Want = 'color is no key of the kit' }
         @{ Name = 'a value not in the list'; Add = @(); Fixture = 'homelab'; Drop = @('atuin'); Extra = '    atuin = "maybe"'; Want = "atuin can't be 'maybe'" }
         @{ Name = 'a value the profile fixes otherwise'; Add = @('    atuin = "init"'); Fixture = 'work'; Drop = @(); Want = "atuin can't be 'init' with profile 'work'" }
-        @{ Name = 'a skip item not in the list'; Add = @('    skip = ["vim"]'); Fixture = 'homelab'; Drop = @(); Want = "skip can't be 'vim'" }
+        @{ Name = 'a skip item not in the list'; Add = @('    skip = ["vim"]'); Fixture = 'homelab'; Drop = @('skip'); Want = "skip can't be 'vim'" }
         @{ Name = 'a bool given as text'; Add = @(); Fixture = 'homelab'; Drop = @('desktop'); Extra = '    desktop = "yes"'; Want = "desktop can't be 'yes'" }
     ) {
         $add = $Add; if ($_.ContainsKey('Extra')) { $add = @($_.Extra) }

@@ -6,12 +6,14 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Common.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Scan.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Doctor.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
   scan [--staged] [--messages <range>] [--self-test] [paths...]   look for values of a site (exit 1 on a hit)
   doctor [--json]      what the kit relies on, a row each (exit 1 when one is missing or stale)
   status               what changed since the last apply, and who changed it
+  pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -76,10 +78,40 @@ function Invoke-StatusCommand([string[]]$Argv) {
     exit 0
 }
 
+function Invoke-PkgCommand {
+    # The lines stream as they come (winget configure can take many minutes) and the exit code comes last: $rc is
+    # set inside ForEach-Object, which runs in this scope (the analyzer can't see that).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', '')]
+    param([string[]]$Argv)
+    $dry = $false; $what = 'tools'
+    foreach ($a in $Argv) {
+        switch ($a) {
+            '--help' { 'usage: kitx pkg [--dry] [vscode]'; exit 0 }
+            '--dry' { $dry = $true }
+            'vscode' { $what = 'vscode' }
+            default { Stop-Kit 'run pkg' "no option '$a'" 2 }
+        }
+    }
+    $rc = 0
+    if ($what -eq 'vscode') { Invoke-KitPkgVscode -Dry:$dry | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }; exit $rc }
+    $d = Get-KitData
+    if ($d.ContainsKey('skip') -and @($d.skip) -contains 'packages') { "kitx: pkg: skip has packages: the packages are a site's to install"; exit 0 }
+    if ($IsWindows) {
+        $files = @(Join-Path (Get-KitRoot) 'packages/windows.dsc.yaml')
+        if ($d.ContainsKey('secrets') -and $d.secrets -eq 'bitwarden') { $files += Join-Path (Get-KitRoot) 'packages/windows-secrets.dsc.yaml' }
+        Invoke-KitPkgWindows -Dry:$dry -Files $files | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }
+        exit $rc
+    }
+    $desktop = $d.ContainsKey('desktop') -and [bool]$d.desktop
+    Invoke-KitPkgLinux -Dry:$dry -Desktop $desktop | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }
+    exit $rc
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
     'doctor' { Invoke-DoctorCommand $Rest }
     'status' { Invoke-StatusCommand $Rest }
+    'pkg' { Invoke-PkgCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }

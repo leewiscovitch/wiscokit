@@ -1,0 +1,30 @@
+{{- /* The Linux tools from packages/linux.json, installed by tools/pkg-linux.sh (docs/packages.md). An after script:
+       the files land first, and a run that couldn't install something exits 1, so chezmoi doesn't record it and
+       the next apply runs it again. It runs again whenever the list or the installer changes (both are in the
+       text, the installer as its sha256). Empty (not run) on Windows, with `skip` packages, or on a machine that
+       isn't amd64 (the pins are amd64 builds). */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and (eq .chezmoi.os "linux") (not (has "packages" $kit.skip)) -}}
+{{-   if ne .chezmoi.arch "amd64" -}}
+#!/bin/sh
+echo "wiscokit: packages: the kit's pins are amd64 builds, this machine is {{ .chezmoi.arch }}: install the tools by hand (docs/packages.md)" >&2
+{{-   else -}}
+{{-   $list := include (joinPath .chezmoi.workingTree "packages" "linux.json") | fromJson -}}
+{{-   $script := joinPath .chezmoi.workingTree "tools" "pkg-linux.sh" -}}
+#!/bin/sh
+# wiscokit: the Linux tools (from home/.chezmoiscripts/run_onchange_after_packages.sh.tmpl and packages/linux.json)
+# installer sha256 {{ include $script | sha256sum }}
+exec sh '{{ $script | replace "'" "'\\''" }}' <<'KIT_LIST'
+{{-   range $list.tools }}
+{{-     $cmds := ternary (join "," .cmd) "-" (gt (len .cmd) 0) }}
+{{-     if and .desktop (not $kit.desktop) }}
+off {{ .name }} desktop only
+{{-     else if .apt }}
+apt {{ .name }} {{ .apt }} {{ $cmds }}
+{{-     else }}
+rel {{ .name }} {{ .release.into }} {{ .release.url }} {{ .release.sha256 }} {{ .release.version }} {{ .release.bin }} {{ $cmds }}
+{{-     end }}
+{{-   end }}
+KIT_LIST
+{{-   end }}
+{{- end }}

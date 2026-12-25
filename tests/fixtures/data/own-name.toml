@@ -7,7 +7,8 @@
     desktop = true
     secrets = "off"
     sign = false
-    skip = []
+    # packages skipped in every fixture: the tests never install (tests/Pkg.Tests.ps1 proves the installer)
+    skip = ["packages"]
     terminal_font = "Cascadia Mono"
     scheme = "Campbell"
 

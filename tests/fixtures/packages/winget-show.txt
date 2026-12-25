@@ -1,0 +1,18 @@
+# winget show --id <id> -e --source winget, as printed on a Windows 11 test machine (2026-12-25): the id, then
+# "Found <name> [<id>]". Written by Task 3, Step 3; tests/Pkg.Tests.ps1 holds the kit's files to it and, where
+# winget is present, checks it again for drift.
+Microsoft.PowerShell | PowerShell [Microsoft.PowerShell]
+wez.wezterm | WezTerm [wez.wezterm]
+Git.Git | Git [Git.Git]
+twpayne.chezmoi | chezmoi [twpayne.chezmoi]
+Starship.Starship | starship [Starship.Starship]
+ajeetdsouza.zoxide | zoxide [ajeetdsouza.zoxide]
+junegunn.fzf | fzf [junegunn.fzf]
+BurntSushi.ripgrep.MSVC | RipGrep MSVC [BurntSushi.ripgrep.MSVC]
+sharkdp.fd | fd [sharkdp.fd]
+sharkdp.bat | bat [sharkdp.bat]
+eza-community.eza | eza [eza-community.eza]
+Atuinsh.Atuin | Atuin [Atuinsh.Atuin]
+Microsoft.VisualStudioCode | Microsoft Visual Studio Code [Microsoft.VisualStudioCode]
+DEVCOM.JetBrainsMonoNerdFont | JetBrainsMono Nerd Font [DEVCOM.JetBrainsMonoNerdFont]
+Bitwarden.CLI | Bitwarden CLI [Bitwarden.CLI]

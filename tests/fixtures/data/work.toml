@@ -1,5 +1,7 @@
 # work fixes atuin = "off".
 [data.kit]
+    # packages skipped in every fixture: the tests never install (tests/Pkg.Tests.ps1 proves the installer)
+    skip = ["packages"]
     profile = "work"
     git_name = "Kit Tester"
     git_email = "tester@example.com"

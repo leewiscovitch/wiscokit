@@ -1,5 +1,7 @@
 # The default profile: it fixes everything but desktop.
 [data.kit]
+    # packages skipped in every fixture: the tests never install (tests/Pkg.Tests.ps1 proves the installer)
+    skip = ["packages"]
     profile = "default"
     desktop = true
 

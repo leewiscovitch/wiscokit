@@ -2,6 +2,7 @@
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Pkg.psm1')
 
 function ConvertTo-KitRow([string]$Name, [string]$State, [string]$Detail) {
     [pscustomobject]@{ Name = $Name; State = $State; Detail = $Detail }
@@ -102,6 +103,8 @@ function Get-KitDoctorRow {
         $n = @(Get-Content -LiteralPath $pp | Where-Object { $_ -and $_ -notmatch '^\s*#' }).Count
         $rows.Add((ConvertTo-KitRow 'patterns' 'ok' "$n pattern(s) in $pp"))
     } else { $rows.Add((ConvertTo-KitRow 'patterns' 'off' "none ($pp, optional)")) }
+
+    foreach ($r in Get-KitToolRow -Data $d) { $rows.Add($r) }
 
     $starts = @()
     if (-not $IsWindows -and ($d.skip -notcontains 'bash') -and (Get-Command bash -ErrorAction SilentlyContinue)) {

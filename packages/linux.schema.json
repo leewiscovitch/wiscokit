@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leewiscovitch/wiscokit/packages/linux.schema.json",
+  "title": "The kit's Linux tools (packages/linux.json)",
+  "type": "object",
+  "required": ["v", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1 },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "apt", "release", "desktop", "cmd", "winget", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "the kit's name for the tool, unique" },
+          "apt": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9.+-]*$", "description": "the Debian/Ubuntu package, or null" },
+          "release": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["url", "version", "sha256", "bin", "into"],
+                "additionalProperties": false,
+                "properties": {
+                  "url": { "type": "string", "pattern": "^https://" },
+                  "version": { "type": "string", "minLength": 1 },
+                  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                  "bin": { "type": "string", "minLength": 1, "description": "into bin: the program's path in the archive; deb: the command the package puts on the PATH; fonts: a glob of the font files in the archive" },
+                  "into": { "enum": ["bin", "deb", "fonts"], "description": "bin: ~/.local/bin; deb: apt-get installs the downloaded package; fonts: ~/.local/share/fonts/wiscokit" }
+                }
+              }
+            ]
+          },
+          "desktop": { "type": "boolean", "description": "only when [data.kit] desktop is true" },
+          "cmd": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "the commands kitx doctor looks for, the first found counts; empty for a font" },
+          "winget": { "type": ["string", "null"], "description": "the same tool's id in packages/windows.dsc.yaml, or null" },
+          "why": { "type": "string", "minLength": 10 }
+        },
+        "oneOf": [
+          { "properties": { "apt": { "type": "string" }, "release": { "type": "null" } } },
+          { "properties": { "apt": { "type": "null" }, "release": { "type": "object" } } }
+        ]
+      }
+    }
+  }
+}

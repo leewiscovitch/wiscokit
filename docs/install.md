@@ -70,6 +70,7 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | `~/.ssh/config` | marked block at the top: `Include config.d/*.conf`; the file becomes mode 0600 | `skip` has `ssh` |
 | pwsh's profile (`$PROFILE.CurrentUserAllHosts`) | marked block at the end: one line loading `kit.ps1` | `skip` has `powershell`; no `pwsh` yet |
 | Windows PowerShell 5.1's profile | marked block: two comment lines saying the kit is for pwsh | as above; only on Windows |
+| the Linux tools (apt packages, `~/.local/bin`, `~/.local/share/fonts/wiscokit/`, stamps in `~/.local/share/wiscokit/pkg/`) | installed by the script `run_onchange_after_packages.sh.tmpl` (sudo asks once): [packages.md](packages.md) | Windows (there `winget configure`, by hand); `skip` has `packages`; not amd64 |
 
 **The marks** are the lines `# BEGIN wiscokit` and `# END wiscokit`. Only what is between them is ever replaced; every
 other byte of the file stays, its encoding (UTF-8 with or without a mark, UTF-16, other bytes) and its line ends
@@ -89,7 +90,9 @@ Fix by hand: delete the stray mark (or the whole damaged block) and apply again.
 **The PowerShell profiles are not chezmoi's files:** their folder moves with Documents (a folder moved by OneDrive or a
 policy). The script `home/.chezmoiscripts/run_onchange_after_profile.ps1.tmpl` asks each PowerShell present for
 `$PROFILE.CurrentUserAllHosts` and keeps the block there with `Set-KitBlock` (`tools/kitx/Block.psm1`). It runs again
-when its text changes (the blocks are in it). Before `pwsh` is installed it is empty and does not run.
+when its text changes (the blocks are in it). Before `pwsh` is installed it is empty and does not run: on a
+Linux machine whose first apply installs `pwsh` (the packages script runs after the templates are rendered), the
+profile's block comes with the next `chezmoi apply`.
 
 **Non-interactive shells are untouched:** `bash -c`, a script, `ssh host cmd` read nothing of the kit
 (the block's line checks `$-` first); an interactive shell with `CLAUDECODE`, `CI` or `KIT_OFF` set loads `kit.bash`,

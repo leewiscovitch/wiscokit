@@ -52,7 +52,7 @@ Describe 'kitx doctor' {
         $c = Join-Path $script:h '.config/chezmoi/chezmoi.toml'
         $keep = Get-Content $c
         try {
-            Set-Content $c ($keep | ForEach-Object { $_; if ($_ -eq '[data.kit]') { '    skip = ["ssh"]' } })
+            Set-Content $c ($keep -replace '^(\s*)skip = \["packages"\]', '$1skip = ["ssh", "packages"]')
             ((Rows) | Where-Object Name -EQ 'block ~/.ssh/config').State | Should -Be 'off'
         } finally { Set-Content $c $keep }
     }

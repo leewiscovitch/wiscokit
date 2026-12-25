@@ -1,0 +1,195 @@
+{
+  "v": 1,
+  "tools": [
+    {
+      "name": "powershell",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell_7.7.1-1.deb_amd64.deb",
+        "version": "7.7.1",
+        "sha256": "1ffa95b01af211cfaa694874125ed8944bae4003d08dc62aa000da9913b745da",
+        "bin": "pwsh",
+        "into": "deb"
+      },
+      "desktop": false,
+      "cmd": [
+        "pwsh"
+      ],
+      "winget": "Microsoft.PowerShell",
+      "why": "kitx and the profile need PowerShell 7. Neither Debian 13 nor Ubuntu 26.04 carries it; Microsoft's apt repository has no Ubuntu interim release (26.10 has none), so its own .deb, the same file for both, pinned"
+    },
+    {
+      "name": "git",
+      "apt": "git",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "git"
+      ],
+      "winget": "Git.Git",
+      "why": "Debian 13 has 2.47, Ubuntu 26.04 2.53: both have what the kit's git config uses (include, the ssh signing format)"
+    },
+    {
+      "name": "chezmoi",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux_amd64.tar.gz",
+        "version": "2.75.0",
+        "sha256": "b98d9f3b398399417924a8f999b36a3bad6f970d0758897f7299abf437e18f84",
+        "bin": "chezmoi",
+        "into": "bin"
+      },
+      "desktop": false,
+      "cmd": [
+        "chezmoi"
+      ],
+      "winget": "twpayne.chezmoi",
+      "why": "applies the kit; in neither distribution's archive. The kit's templates are proved on 2.75"
+    },
+    {
+      "name": "starship",
+      "apt": "starship",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "starship"
+      ],
+      "winget": "Starship.Starship",
+      "why": "the prompt; 1.22 in both (Debian 13, Ubuntu 26.04) has `starship init bash` and the config the kit writes"
+    },
+    {
+      "name": "zoxide",
+      "apt": "zoxide",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "zoxide"
+      ],
+      "winget": "ajeetdsouza.zoxide",
+      "why": "z; 0.9.7 (Debian 13) and 0.9.8 (Ubuntu 26.04) have `zoxide init` for bash"
+    },
+    {
+      "name": "fzf",
+      "apt": "fzf",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "fzf"
+      ],
+      "winget": "junegunn.fzf",
+      "why": "the pickers; `fzf --bash` (the key bindings) is in 0.48 and later: Debian 13 has 0.60, Ubuntu 26.04 0.67"
+    },
+    {
+      "name": "ripgrep",
+      "apt": "ripgrep",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "rg"
+      ],
+      "winget": "BurntSushi.ripgrep.MSVC",
+      "why": "rg; 14.1 (Debian 13) and 15.1 (Ubuntu 26.04): nothing the kit uses is newer"
+    },
+    {
+      "name": "fd",
+      "apt": "fd-find",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "fd",
+        "fdfind"
+      ],
+      "winget": "sharkdp.fd",
+      "why": "fd; Debian and Ubuntu name the program fdfind (the shell's alias makes it fd); 10.2 and 10.3"
+    },
+    {
+      "name": "bat",
+      "apt": "bat",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "bat",
+        "batcat"
+      ],
+      "winget": "sharkdp.bat",
+      "why": "bat; Debian and Ubuntu name the program batcat (the shell's alias makes it bat); 0.25 in both"
+    },
+    {
+      "name": "eza",
+      "apt": "eza",
+      "release": null,
+      "desktop": false,
+      "cmd": [
+        "eza"
+      ],
+      "winget": "eza-community.eza",
+      "why": "ll; 0.21 (Debian 13) and 0.23 (Ubuntu 26.04) have --git and --icons"
+    },
+    {
+      "name": "atuin",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.29.0/atuin-x86_64-unknown-linux-musl.tar.gz",
+        "version": "18.29.0",
+        "sha256": "69b19c4b4eed11dcea413d1b43364cb0b31b649b9fc82ebd16d55b1f7e03eb74",
+        "bin": "atuin-x86_64-unknown-linux-musl/atuin",
+        "into": "bin"
+      },
+      "desktop": false,
+      "cmd": [
+        "atuin"
+      ],
+      "winget": "Atuinsh.Atuin",
+      "why": "the shell history; its bash hook needs atuin's own preexec (18.18.0 and later): Debian 13 has 18.6.1, Ubuntu 26.04 18.8.0, so upstream's static build, the version winget installs"
+    },
+    {
+      "name": "wezterm",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/wezterm/wezterm/releases/download/20240203-110809-5046fc22/wezterm-20240203-110809-5046fc22.Ubuntu22.04.deb",
+        "version": "20240203-110809-5046fc22",
+        "sha256": "86358dab5794a4fb63f7c91dd68d4fdc3da58faad648a58fc77d2bd51c7b0686",
+        "bin": "wezterm",
+        "into": "deb"
+      },
+      "desktop": true,
+      "cmd": [
+        "wezterm"
+      ],
+      "winget": "wez.wezterm",
+      "why": "the terminal, on a desktop only; in neither archive; its last stable release (2024-02-03), upstream's .deb"
+    },
+    {
+      "name": "code",
+      "apt": null,
+      "release": {
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/code_1.151.1-1797643246_amd64.deb",
+        "version": "1.151.1",
+        "sha256": "a640c30d7111d6d0bddf9e8aa3ebec9a9a541a43d2299453eb75ad77123f7d93",
+        "bin": "code",
+        "into": "deb"
+      },
+      "desktop": true,
+      "cmd": [
+        "code"
+      ],
+      "winget": "Microsoft.VisualStudioCode",
+      "why": "the editor, on a desktop only; in neither archive. The pin is the first install: the package adds Microsoft's repository and apt updates it from there"
+    },
+    {
+      "name": "font",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz",
+        "version": "3.5.1",
+        "sha256": "04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf",
+        "bin": "JetBrainsMonoNerdFont-*.ttf",
+        "into": "fonts"
+      },
+      "desktop": true,
+      "cmd": [],
+      "winget": "DEVCOM.JetBrainsMonoNerdFont",
+      "why": "JetBrainsMono Nerd Font for the terminal and the editor, on a desktop only; the archives carry JetBrains Mono without the symbols"
+    }
+  ]
+}

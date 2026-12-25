@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "extensions": [
+    { "id": "ms-vscode-remote.remote-ssh", "where": "ui", "why": "a folder on another machine over SSH; its hosts are ~/.ssh/config's (docs/vscode-remote.md)" },
+    { "id": "anthropic.claude-code", "where": "workspace", "why": "Claude Code beside the editor (docs/claude-code-vscode.md)" },
+    { "id": "ms-vscode.powershell", "where": "workspace", "why": "PowerShell, the kit's own language: the analyzer as you type" },
+    { "id": "ms-python.python", "where": "workspace", "why": "Python's language server and its tests" },
+    { "id": "redhat.vscode-yaml", "where": "workspace", "why": "YAML with schemas: winget's configuration files, CI, playbooks" },
+    { "id": "editorconfig.editorconfig", "where": "workspace", "why": "a repository's .editorconfig (line ends, indent) kept" }
+  ]
+}
