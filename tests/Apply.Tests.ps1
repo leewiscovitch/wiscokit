@@ -29,11 +29,11 @@ BeforeAll {
         Set-Content -LiteralPath $f -Value $out
         $f
     }
-    function script:Cz([string]$Home_, [string]$Cfg, [string[]]$A) {
+    function script:Cz([string]$Home_, [string]$Cfg, [string[]]$A, [string]$Xdg = (Join-Path $Home_ '.config')) {
         # chezmoi on a throwaway home; HOME too, so pwsh's profile (Linux) is the home's.
         $saved = @{ HOME = $env:HOME; XDG_CONFIG_HOME = $env:XDG_CONFIG_HOME }
         try {
-            $env:HOME = $Home_; $env:XDG_CONFIG_HOME = Join-Path $Home_ '.config'
+            $env:HOME = $Home_; $env:XDG_CONFIG_HOME = $Xdg
             $all = @('--source', $script:root, '--destination', $Home_, '--config', $Cfg,
                 '--persistent-state', "$Home_.state", '--cache', "$Home_.cache", '--no-tty') + $A
             if ($IsWindows -and $A[0] -in 'apply', 'status') { $all += @('--exclude', 'scripts') }
@@ -111,6 +111,16 @@ Describe 'chezmoi apply, twice' {
         $r.Code | Should -Not -Be 0
         $r.Out | Should -Match "secrets is not set and profile 'lab-b' fixes nothing"
     }
+    It 'a profile folder that moved gets the block at the next apply' -Skip:(-not $IsLinux) {
+        # pwsh's profile follows XDG_CONFIG_HOME on Linux as it follows Documents on Windows
+        $h = NewHome 'empty'; $c = Config 'homelab'
+        (Cz $h $c 'apply').Code | Should -Be 0
+        $moved = Join-Path $h 'moved'
+        (Cz $h $c 'status' -Xdg $moved).Out | Should -Match 'R \.chezmoiscripts/profile\.ps1'
+        (Cz $h $c 'apply' -Xdg $moved).Code | Should -Be 0
+        Get-KitBlock (Join-Path $moved 'powershell/profile.ps1') | Should -Be ([string[]]$script:blocks.pwsh)
+        (Cz $h $c 'status' -Xdg $moved).Out | Should -BeNullOrEmpty
+    }
     It 'the default profile writes no [user] in git config' {
         $h = NewHome 'empty'; $c = Config 'default'
         (Cz $h $c 'apply').Code | Should -Be 0
@@ -164,6 +174,11 @@ Describe 'chezmoi init asks only what the profile leaves open' {
         $r.Code | Should -Be 0
         $r.Out | Should -Match 'atuin = "off"'
         $r.Out | Should -Match 'command = "pwsh"'
+        # the clone is remembered wherever it is (.chezmoiroot points chezmoi into home/)
+        # (chezmoi writes it with / on Windows too, which it reads back the same)
+        $line = $r.Out -split "`n" | Where-Object { $_ -like 'sourceDir = *' }
+        $dir = ($line -replace '^sourceDir = ', '') | ConvertFrom-Json
+        [IO.Path]::GetFullPath($dir).TrimEnd('\', '/') | Should -Be ([IO.Path]::GetFullPath($script:root).TrimEnd('\', '/'))
     }
     It 'work: atuin is fixed, secrets asked with a warning line' {
         $a = @('--promptChoice', "$script:P=work", '--promptString', "git name (your commits' author name)=T",

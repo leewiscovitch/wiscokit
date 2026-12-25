@@ -1,22 +1,23 @@
-{{- /* The PowerShell profiles are not chezmoi targets (their folder moves with Documents): this script asks each
-       PowerShell present for $PROFILE.CurrentUserAllHosts and keeps the kit's block there. It runs again when its
-       text changes, so the blocks are in it. Empty (not run) with `skip` powershell or no pwsh yet. */ -}}
+{{- /* The PowerShell profiles are not chezmoi targets (their folder moves with Documents): this template asks each
+       PowerShell present for $PROFILE.CurrentUserAllHosts and the script keeps the kit's block there. A
+       run_onchange script runs again when its text changes: the paths and the blocks are in the text, so a moved
+       Documents folder or new block lines run it again. Empty (not run) with `skip` powershell or no pwsh yet. */ -}}
 {{- $kit := includeTemplate "check-data" . | fromJson -}}
 {{- if and (not (has "powershell" $kit.skip)) (lookPath "pwsh") -}}
+{{-   $q := "$PROFILE.CurrentUserAllHosts" -}}
+{{-   $targets := list (dict "shell" "pwsh" "path" (output "pwsh" "-NoLogo" "-NoProfile" "-NonInteractive" "-Command" $q | trim) "lines" .kit_blocks.pwsh) -}}
+{{-   if and (eq .chezmoi.os "windows") (lookPath "powershell.exe") -}}
+{{-     $targets = append $targets (dict "shell" "powershell.exe" "path" (output "powershell.exe" "-NoLogo" "-NoProfile" "-NonInteractive" "-Command" $q | trim) "lines" .kit_blocks.powershell) -}}
+{{-   end -}}
 # wiscokit: the profiles' blocks (from home/.chezmoiscripts/run_onchange_after_profile.ps1.tmpl)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-Import-Module '{{ joinPath .chezmoi.sourceDir ".." "tools" "kitx" "Block.psm1" | replace "'" "''" }}'
-$blocks = @'
-{{ .kit_blocks | toJson }}
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Block.psm1" | replace "'" "''" }}'
+$targets = @'
+{{ $targets | toJson }}
 '@ | ConvertFrom-Json
-$targets = @(@{ Shell = 'pwsh'; Lines = [string[]]$blocks.pwsh })
-if ($IsWindows -and (Get-Command powershell.exe -ErrorAction SilentlyContinue)) {
-    $targets += @{ Shell = 'powershell.exe'; Lines = [string[]]$blocks.powershell }
-}
 foreach ($t in $targets) {
-    $path = (& $t.Shell -NoLogo -NoProfile -NonInteractive -Command '$PROFILE.CurrentUserAllHosts' | Select-Object -Last 1)
-    if (-not $path) { [Console]::Error.WriteLine("wiscokit: find the profile: $($t.Shell) gave no path"); exit 1 }
-    if (Set-KitBlock -Path $path -Lines $t.Lines) { "wiscokit: the kit's block is in $path" }
+    if (-not $t.path) { [Console]::Error.WriteLine("wiscokit: find the profile: $($t.shell) gave no path"); exit 1 }
+    if (Set-KitBlock -Path $t.path -Lines ([string[]]$t.lines)) { "wiscokit: the kit's block is in $($t.path)" }
 }
 {{- end }}

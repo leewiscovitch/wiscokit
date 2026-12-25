@@ -30,6 +30,7 @@
 {{-   if eq $p "work" }}{{ warnf "wiscokit: on a work machine, say bitwarden only if its rules allow a password manager's CLI" }}{{ end -}}
 {{-   $_ := set $kit "secrets" (promptChoiceOnce . "kit.secrets" "secrets (off, bitwarden: templates may call the bw CLI)" $profiles.kit_choices.secrets) -}}
 {{- end -}}
+sourceDir = {{ .chezmoi.workingTree | toJson }}
 {{ dict "data" (dict "kit" $kit) | toToml }}
 [interpreters.ps1]
     command = "pwsh"

@@ -11,7 +11,8 @@ foreach ($kitArg in [Environment]::GetCommandLineArgs() | Select-Object -Skip 1)
         $kitNonInteractive = $true
     }
 }
-if (($kitNonInteractive -and -not $kitNoExit) -or -not [Environment]::UserInteractive) {
+# (not [Environment]::UserInteractive: it is false in an SSH session on Windows, which is interactive all the same)
+if ($kitNonInteractive -and -not $kitNoExit) {
     Remove-Variable kitNonInteractive, kitNoExit, kitArg, kitName -ErrorAction SilentlyContinue; return
 }
 Remove-Variable kitNonInteractive, kitNoExit, kitArg, kitName -ErrorAction SilentlyContinue

@@ -72,7 +72,13 @@ Describe 'kitx status' {
     It 'says nothing is to do after an apply' {
         $r = Kitx 'status'
         $r.Code | Should -Be 0
-        $r.Out | Should -Match 'nothing to do'
+        if ($IsWindows) {
+            # the apply above left out the profile script (it edits the real profile on Windows): only it, and the
+            # profiles it writes, are to do
+            $r.Out -split "`n" | Where-Object {
+                $_ -notmatch '^\.chezmoiscripts/profile\.ps1: the next apply runs this script$' -and
+                $_ -notmatch 'chezmoi apply puts it back' } | Should -BeNullOrEmpty
+        } else { $r.Out | Should -Match 'nothing to do' }
     }
     It 'names a file changed here and what the next apply does' {
         $f = Join-Path $script:h '.config/git/config'

@@ -41,7 +41,7 @@ function Get-KitStatusLine {
             $p = Get-KitProfilePath $sh.Shell
             if (-not $p) { continue }
             $s = Test-KitBlock -Path $p -Lines ([string[]]$sh.Lines)
-            if ($s.State -ne 'ok') { $lines += "${p}: $($s.Detail -replace [regex]::Escape(" in $p"), '') (the kit's profile script writes it at the next apply)" }
+            if ($s.State -ne 'ok') { $lines += "${p}: $($s.Detail -replace [regex]::Escape(" in $p"), '') (chezmoi apply puts it back when the profile's folder moved; else first: chezmoi state delete-bucket --bucket=scriptState)" }
         }
     }
     , $lines
