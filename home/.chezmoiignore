@@ -24,3 +24,6 @@
 .config/wezterm
 .config/wezterm/**
 {{- end }}
+{{- if or (ne .chezmoi.os "linux") (has "packages" $kit.skip) }}
+.chezmoiscripts/packages.sh
+{{- end }}

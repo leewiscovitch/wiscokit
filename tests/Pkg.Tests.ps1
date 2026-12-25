@@ -52,7 +52,7 @@ Describe 'the package files' {
             { Get-Content -Raw (Join-Path $script:pk $f) | ConvertFrom-Json } | Should -Not -Throw
         }
         foreach ($f in 'windows.dsc.yaml', 'windows-secrets.dsc.yaml') {
-            $t = Get-Content -Raw (Join-Path $script:pk $f)
+            $t = (Get-Content -Raw (Join-Path $script:pk $f)) -replace "`r", ''  # a Windows checkout has CRLF
             $t | Should -Match '(?m)^\$schema: https://raw\.githubusercontent\.com/PowerShell/DSC/main/schemas/2023/08/config/document\.json$'
             $t | Should -Match '(?m)^    processor: dscv3$'
             $n = ([regex]::Matches($t, '(?m)^  - name: ')).Count
