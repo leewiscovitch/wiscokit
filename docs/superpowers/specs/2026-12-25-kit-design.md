@@ -1,6 +1,6 @@
 # wiscokit: one sysadmin's day-to-day kit for Windows and Linux (design)
 
-Written 2026-12-25 from the owner's decisions of that day. **Not approved yet as written**: the decisions below
+Written 2026-12-25 from the owner's decisions of that day. **The owner answered its open points the same day** ("Open for the owner", his words there) and asked for no other change: the decisions below
 are the owner's; everything under "Design" that is not in that list is the writer's call and marked so.
 The plan: [`2026-12-25-kit`](../plans/2026-12-25-kit.md).
 
@@ -139,7 +139,7 @@ Three ways in, none through this repository:
 
    | Key | Values | Default | What it switches |
    |---|---|---|---|
-   | `profile` | `plain`, `home`, `work` | asked | only the defaults of the keys below |
+   | `profile` | `default`, `work`, `homelab`, or any name of one's own | asked | only the defaults of the keys below |
    | `git_name`, `git_email` | text | asked | `~/.config/git/config` |
    | `atuin` | `off`, `init`, `site` | `off` | `init`: the kit's block starts atuin. `site`: a site starts it in a block of its own, and the kit binds neither Ctrl+R nor the up arrow nor fzf's history key, in either shell. `off`: no atuin; those keys are the kit's |
    | `desktop` | `true`, `false` | asked (`true` on Windows) | `false`: a headless host: no terminal, editor or font files, none of their packages |
@@ -148,8 +148,12 @@ Three ways in, none through this repository:
    | `sign` | `false`, `true` | `false` | whether PowerShell files are loaded from the signed copies ("Signing") |
    | `terminal_font`, `scheme` | text | the kit's | the one font and scheme both terminals use |
 
-   What a profile sets when a key is not given: `plain` all off and nothing asked but `desktop`; `home` asks
-   everything; `work` the same with `atuin = "off"` fixed and `secrets` asked with a warning line.
+   **A profile is a named set of defaults, kept as data** (`home/.chezmoidata/profiles.json`: name to the keys
+   it fixes): `default` fixes all off and asks only `desktop`; `homelab` fixes nothing and asks everything;
+   `work` asks everything but fixes `atuin = "off"` and asks `secrets` with a warning line. Nothing more has to be
+   defined now: **any other name is taken as a profile of one's own**, which fixes nothing, so every key is asked
+   (or must be in the config file written for the machine) and the name is only a label the templates can test.
+   A name that becomes common gets a line in the data file later.
    A machine with no prompt (set up by configuration management) gets this file written for it; `chezmoi init`
    then asks nothing. An unknown key or value fails the apply with one line.
 2. **Drop-ins** the kit reads when they exist and never writes:
@@ -411,10 +415,13 @@ Each is a question whose answer changes a task; the task that owns it says so.
 The exact contents of each config beyond what is fixed here; Pester's layout; the Linux pins; the wording of the
 pages; the scan's generic patterns; how `kitx` finds the repository (chezmoi's source path).
 
-## Open for the owner
+## Open for the owner: answered (2026-12-25)
 
-1. **The look** (scheme, font): his pick from screenshots (plan Task 5).
-2. **The leader `Ctrl+a`** (it shadows "select all" in PSReadLine's Windows mode and "start of line" in bash;
-   both are sent by pressing it twice). The other candidate is `Ctrl+Space` with completion moved to `Tab`.
-3. **Profiles' names** `plain`, `home`, `work`.
-4. **The Zed week:** which week.
+1. **The look** (scheme, font): his pick from screenshots (plan Task 5). Still open, by its nature.
+2. **The leader `Ctrl+a`:** (the owner, 2026-12-25: "We can start with that, but I might want to change after
+   using it"). So the leader is one entry of the data (`keys/wezterm.json`, top-level `leader`), changed in one
+   place, and `docs/terminal.md` says how.
+3. **Profiles' names:** (the owner, 2026-12-25: "`default`, `work`, `homelab` and then support for any custom
+   names? or do we have to define all now?"). Those three, and any name of one's own ("Site values").
+4. **The Zed week:** no date is fixed. The trial starts when he says so, any time after Task 6; nothing waits
+   for it.
