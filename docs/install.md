@@ -90,9 +90,9 @@ Fix by hand: delete the stray mark (or the whole damaged block) and apply again.
 **The PowerShell profiles are not chezmoi's files:** their folder moves with Documents (a folder moved by OneDrive or a
 policy). The script `home/.chezmoiscripts/run_onchange_after_profile.ps1.tmpl` asks each PowerShell present for
 `$PROFILE.CurrentUserAllHosts` and keeps the block there with `Set-KitBlock` (`tools/kitx/Block.psm1`). It runs again
-when its text changes (the blocks are in it). Before `pwsh` is installed it is empty and does not run: on a
-Linux machine whose first apply installs `pwsh` (the packages script runs after the templates are rendered), the
-profile's block comes with the next `chezmoi apply`.
+when its text changes (the blocks are in it). Before `pwsh` is installed it is empty and does not run. On a
+Linux machine whose first apply installs `pwsh`, the block still lands in that apply: chezmoi renders a script just
+before it runs it, and the profile script runs after the packages script (seen on Ubuntu 26.10, chezmoi 2.75.0).
 
 **Non-interactive shells are untouched:** `bash -c`, a script, `ssh host cmd` read nothing of the kit
 (the block's line checks `$-` first); an interactive shell with `CLAUDECODE`, `CI` or `KIT_OFF` set loads `kit.bash`,

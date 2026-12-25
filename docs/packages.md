@@ -98,7 +98,8 @@ For each tool, `pkg-linux.sh`:
 - **apt:** `ok` when the package is installed, or `ok: not the kit's (<path>)` when one of its commands is on the
   PATH from elsewhere (a site's install is left alone). The missing ones in one `sudo apt-get update` and one
   `sudo apt-get install -y --no-install-recommends ...`: sudo asks for the password once.
-- **a pin:** download with curl, check the SHA-256 against the pin (a mismatch installs nothing), then
+- **a pin:** download with curl (no `curl` on the machine: it joins the apt install above), check the SHA-256
+  against the pin (a mismatch installs nothing), then
   `into: bin` the program into `~/.local/bin`, `into: deb` `sudo apt-get install ./<file>.deb`, `into: fonts`
   the files into `~/.local/share/fonts/wiscokit/<name>/` and `fc-cache`. A stamp in
   `~/.local/share/wiscokit/pkg/<name>` holds the SHA-256 installed, so a moved pin installs again; a tool on the
@@ -176,3 +177,24 @@ not elevated.
   atuin 18.29.0, wezterm 20240203, VS Code 1.151.1, the font in `C:\Windows\Fonts`).
 - Over SSH (an administrator's session), winget couldn't open its source: "Data required by the source is
   missing" (`0x8a15000f`): `kitx pkg` is a desktop command on Windows.
+
+**Linux** (2026-12-25): Ubuntu 26.10 server, amd64, a new user in group `sudo` (sudo-rs asks for the password),
+nothing of the list on it but `git`, and no `curl`; `desktop = false` first, profile `homelab`, chezmoi 2.75.0
+from its release.
+
+- The first `chezmoi init --apply <the repository's URL>`: the files, then the packages script. One sudo prompt;
+  the seven apt tools `installed`; the three release pins `couldn't: download ...: curl: not found`; exit 1. The
+  installer now adds `curl` (and `ca-certificates` when missing) to its one apt install when a pin needs it and
+  there is none.
+- Again from nothing (chezmoi's source and state removed; the apt tools stayed): one sudo prompt, `curl:
+  installed`, `powershell: installed 7.7.1`, `chezmoi: installed 2.75.0`, `atuin: installed 18.29.0`, exit 0, 32
+  seconds. pwsh's profile block landed in the same apply (the profile script runs after the packages script).
+- A second `chezmoi apply`: no prompt, nothing run, 5 seconds.
+- `kitx doctor`: a row a tool with its version (starship 1.26.0, zoxide 0.10.0, fzf 0.74.1, ripgrep 15.2.0, fd
+  10.4.2 as `fdfind`, bat 0.26.1 as `batcat`, eza 0.23.5 from apt), the three desktop ones `off`; the kit added
+  1 ms to bash's start and 5 ms to pwsh's.
+- `skip = ["packages"]`, `atuin` removed by hand: `chezmoi apply` ran no script and asked nothing; `kitx pkg`
+  printed `kitx: pkg: skip has packages: the packages are a site's to install`, exit 0; `kitx doctor` said
+  `tool atuin missing not on the PATH (skip has packages: a site's to install)`.
+- `desktop = true`: one prompt, `atuin` back, `wezterm: installed 20240203-110809-5046fc22` (the Ubuntu 22.04
+  .deb installs on 26.10), `code: installed 1.151.1`, `font: installed 3.5.1`, 43 seconds; the next apply nothing.
