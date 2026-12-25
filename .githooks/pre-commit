@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit whose staged files hold a value of a site (kitx scan).
+exec pwsh -NoProfile -File tools/kitx.ps1 scan --staged

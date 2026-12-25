@@ -1,0 +1,47 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install chezmoi (pinned)
+        shell: pwsh
+        env:
+          CHEZMOI_VERSION: '2.75.0'
+        run: |
+          $v = $env:CHEZMOI_VERSION
+          if ($IsWindows) {
+            $zip = Join-Path $env:RUNNER_TEMP 'chezmoi.zip'
+            Invoke-WebRequest "https://github.com/twpayne/chezmoi/releases/download/v$v/chezmoi_${v}_windows_amd64.zip" -OutFile $zip
+            Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\chezmoi"
+            "$env:RUNNER_TEMP\chezmoi" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          } else {
+            $deb = Join-Path $env:RUNNER_TEMP 'chezmoi.deb'
+            Invoke-WebRequest "https://github.com/twpayne/chezmoi/releases/download/v$v/chezmoi_${v}_linux_amd64.deb" -OutFile $deb
+            sudo dpkg -i $deb
+          }
+      - name: Install Pester and PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser -Force
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+      - name: Tests
+        shell: pwsh
+        run: pwsh tests/run.ps1
+      - name: Scan the tree
+        shell: pwsh
+        run: pwsh tools/kitx.ps1 scan
+      - name: Scan the pushed commit messages
+        shell: pwsh
+        run: |
+          $range = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { "origin/$($env:GITHUB_BASE_REF)..HEAD" }
+                   elseif ("${{ github.event.before }}" -match '[^0]') { "${{ github.event.before }}..HEAD" }
+                   else { 'HEAD~1..HEAD' }
+          pwsh tools/kitx.ps1 scan --messages $range

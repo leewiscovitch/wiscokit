@@ -1,0 +1,53 @@
+#!/usr/bin/env pwsh
+# kitx: the kit's tool. `kitx --help` lists the commands.
+param([Parameter(Position = 0)][string]$Command, [Parameter(ValueFromRemainingArguments)][string[]]$Rest = @())
+Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Common.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Scan.psm1') -Force
+
+$usage = @'
+usage: kitx <command> [args]
+  scan [--staged] [--messages <range>] [--self-test] [paths...]   look for values of a site (exit 1 on a hit)
+'@
+
+function Invoke-ScanCommand([string[]]$Argv) {
+    $paths = @(); $staged = $false; $range = $null; $self = $false
+    for ($i = 0; $i -lt $Argv.Count; $i++) {
+        switch ($Argv[$i]) {
+            '--help' { 'usage: kitx scan [--staged] [--messages <range>] [--self-test] [paths...]'; exit 0 }
+            '--staged' { $staged = $true }
+            '--self-test' { $self = $true }
+            '--messages' {
+                if ($i + 1 -ge $Argv.Count) { Stop-Kit 'run scan' '--messages needs a range' 2 }
+                $range = $Argv[++$i]
+            }
+            default {
+                if ($Argv[$i].StartsWith('--')) { Stop-Kit 'run scan' "no option '$($Argv[$i])'" 2 }
+                $paths += $Argv[$i]
+            }
+        }
+    }
+    if ($self) {
+        # Known-bad lines must be caught, known-good ones passed.
+        $tmp = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) "kitx-$([guid]::NewGuid())")
+        try {
+            $bad = Join-Path $tmp 'bad.txt'; $good = Join-Path $tmp 'good.txt'
+            Set-Content $bad @('host 10.1.2.3', 'mail someone@corp.example')  # kit-scan:ok
+            Set-Content $good @('mail user@example.com', 'wiscokit')
+            $nb = @(Invoke-KitScan -Paths $bad).Count; $ng = @(Invoke-KitScan -Paths $good).Count
+            if ($nb -ne 2 -or $ng -ne 0) { Stop-Kit 'run the scan self-test' "bad file gave $nb hits (want 2), good file $ng (want 0)" 1 }
+            'kitx: scan self-test passed'; exit 0
+        } finally { Remove-Item -Recurse -Force $tmp }
+    }
+    try { $hits = @(Invoke-KitScan -Paths $paths -Staged:$staged -Messages $range) }
+    catch { Stop-Kit 'scan' $_.Exception.Message 1 }
+    foreach ($h in $hits) { "$($h.File):$($h.Line): $($h.Pattern)" }
+    if ($hits.Count -gt 0) { [Console]::Error.WriteLine("kitx: scan: $($hits.Count) hit(s) of a site's values"); exit 1 }
+    exit 0
+}
+
+switch ($Command) {
+    { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
+    'scan' { Invoke-ScanCommand $Rest }
+    default { Stop-Kit 'run a command' "no command '$Command'" 2 }
+}
