@@ -51,6 +51,8 @@ irm https://raw.githubusercontent.com/leewiscovitch/wiscokit/main/packages/windo
 winget configure -f $env:TEMP\wiscokit.dsc.yaml
 ```
 
+- `winget configure -f` also takes the URL itself (`winget configure -f https://raw.githubusercontent.com/leewiscovitch/wiscokit/main/packages/windows.dsc.yaml`,
+  proved); the page fetches the file first so it can be read before it runs.
 - `winget configure --enable` updates App Installer from the Store (seen: winget 1.11.510 to 1.30.320, about two
   minutes) and ends with an error code of its own (`0x80004004`) because it replaced itself while running: run
   `winget --version` after it, a version of 1.12 or later means it worked.

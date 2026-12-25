@@ -152,6 +152,16 @@ Describe 'tools/pkg-linux.sh' -Skip:(-not $IsLinux) {
         $s.Out | Should -Contain 'big: off: desktop only'
         @(Get-ChildItem -Force -Recurse $s.Home).Count | Should -Be 0
     }
+    It 'adds curl to the apt install when a release needs it and there is none' {
+        # a bare server image: every program of /usr/bin but curl, and a dpkg-query that knows no package
+        $bin = Join-Path $script:tmp "nocurl-$([guid]::NewGuid())"; New-Item -ItemType Directory $bin | Out-Null
+        & /bin/sh -c 'ln -s /usr/bin/* "$1" && rm "$1/curl" "$1/dpkg-query" && printf "#!/bin/sh\nexit 1\n" > "$1/dpkg-query" && chmod +x "$1/dpkg-query"' sh $bin
+        $r = LocalRelease 'kitdemo'
+        $s = Installer @($r.Line) @{ KIT_PKG_DRY = '1'; PATH = $bin }
+        $s.Code | Should -Be 0
+        $s.Out | Should -Contain 'curl: would install (apt)'
+        $s.Out | Should -Contain 'kitdemo: would install 1.2.3 (bin)'
+    }
     It 'installs a release into ~/.local/bin, stamps it, and says ok the second time' {
         $r = LocalRelease 'kitdemo'
         $h = Join-Path $script:tmp ([guid]::NewGuid().ToString())

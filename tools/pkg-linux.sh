@@ -57,6 +57,13 @@ $line" ;;
     esac
 done
 
+# the release pins download with curl: a bare server image has none, so it joins the apt install
+if [ -n "$rel_lines" ] && ! which_ curl >/dev/null; then
+    for p in curl ca-certificates; do
+        apt_installed "$p" || { apt_names="$apt_names $p"; apt_pkgs="$apt_pkgs $p"; }
+    done
+fi
+
 # apt: one update and one install for every missing package (sudo asks once; its timestamp covers the rest)
 if [ -n "$apt_pkgs" ]; then
     if [ -n "$dry" ]; then
