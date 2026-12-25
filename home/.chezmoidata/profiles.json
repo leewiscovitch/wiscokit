@@ -1,0 +1,14 @@
+{
+  "kit_profiles": {
+    "default": { "git_name": "", "git_email": "", "atuin": "off", "secrets": "off" },
+    "work": { "atuin": "off" },
+    "homelab": {}
+  },
+  "kit_asked": ["git_name", "git_email", "atuin", "desktop", "secrets"],
+  "kit_defaults": { "sign": false, "skip": [], "terminal_font": "Cascadia Mono", "scheme": "Campbell" },
+  "kit_choices": {
+    "atuin": ["off", "init", "site"],
+    "secrets": ["off", "bitwarden"],
+    "skip": ["ssh", "git", "bash", "powershell", "starship", "packages"]
+  }
+}

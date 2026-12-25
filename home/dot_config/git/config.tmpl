@@ -1,0 +1,19 @@
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+# Written by wiscokit (chezmoi, from home/dot_config/git/config.tmpl): the kit's whole file. Your own ~/.gitconfig
+# is read after it and wins where both set a value. Only a person's aliases and display settings are here, nothing
+# that changes what a script's git does.
+{{- if or $kit.git_name $kit.git_email }}
+[user]
+{{- if $kit.git_name }}
+    name = {{ $kit.git_name | quote }}
+{{- end }}
+{{- if $kit.git_email }}
+    email = {{ $kit.git_email | quote }}
+{{- end }}
+{{- end }}
+[color]
+    ui = auto
+[alias]
+    st = status --short --branch
+    lg = log --graph --oneline --decorate
+    last = log -1 --stat

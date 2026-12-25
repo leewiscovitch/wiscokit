@@ -1,0 +1,18 @@
+# A profile of one's own: it fixes nothing, so every key is given here.
+[data.kit]
+    profile = "lab-b"
+    git_name = "Kit Tester"
+    git_email = "tester@example.com"
+    atuin = "off"
+    desktop = true
+    secrets = "off"
+    sign = false
+    skip = []
+    terminal_font = "Cascadia Mono"
+    scheme = "Campbell"
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
+[warnings]
+    configFileTemplateHasChanged = false

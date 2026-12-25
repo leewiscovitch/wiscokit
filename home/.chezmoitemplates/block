@@ -1,0 +1,64 @@
+{{- /* The kit's marked block in a file's text, the same rule as tools/kitx/Block.psm1's Set-KitBlock (the same
+       bytes: tests/Apply.Tests.ps1). Takes a dict: text (the file now), lines, where ("end" or "top"), name (for
+       the error line). Only the text between "# BEGIN wiscokit" and "# END wiscokit" is replaced; damaged marks
+       fail with a line and the file is left as it is. */ -}}
+{{- $t := .text -}}
+{{- $bom := "" -}}
+{{- if or (hasPrefix "\xff\xfe" $t) (hasPrefix "\xfe\xff" $t) -}}
+{{-   fail (printf "wiscokit: edit %s: it is UTF-16 (this edit keeps only UTF-8)" .name) -}}
+{{- end -}}
+{{- if hasPrefix "\xef\xbb\xbf" $t }}{{ $bom = "\xef\xbb\xbf" }}{{ $t = trimPrefix $bom $t }}{{ end -}}
+{{- $nl := "\n" }}{{ if contains "\r\n" $t }}{{ $nl = "\r\n" }}{{ end -}}
+{{- $lines := splitList "\n" $t -}}
+{{- $b := -1 }}{{ $e := -1 }}{{ $nb := 0 }}{{ $ne := 0 -}}
+{{- $stack := list }}{{ $inside := "" }}{{ $across := "" }}{{ $depthB := 0 -}}
+{{- range $i, $raw := $lines -}}
+{{-   $l := trimSuffix "\r" $raw -}}
+{{-   if eq $l "# BEGIN wiscokit" -}}
+{{-     $nb = add1 $nb -}}
+{{-     if eq $b -1 }}{{ $b = $i }}{{ $depthB = len $stack }}{{ if $stack }}{{ $inside = last $stack }}{{ end }}{{ end -}}
+{{-   else if eq $l "# END wiscokit" -}}
+{{-     $ne = add1 $ne -}}
+{{-     if eq $e -1 -}}
+{{-       $e = $i -}}
+{{-       if and (ge $b 0) (gt (len $stack) $depthB) (not $across) }}{{ $across = last $stack }}{{ end -}}
+{{-     end -}}
+{{-   else if regexMatch "^# BEGIN .+$" $l -}}
+{{-     $stack = append $stack (trimPrefix "# BEGIN " $l) -}}
+{{-   else if regexMatch "^# >>> .+ >>>$" $l -}}
+{{-     $stack = append $stack (regexReplaceAll "^# >>> (.+) >>>$" $l "${1}") -}}
+{{-   else if or (regexMatch "^# END .+$" $l) (regexMatch "^# <<< .+ <<<$" $l) -}}
+{{-     $n := trimPrefix "# END " $l -}}
+{{-     if regexMatch "^# <<< .+ <<<$" $l }}{{ $n = regexReplaceAll "^# <<< (.+) <<<$" $l "${1}" }}{{ end -}}
+{{-     if and $stack (eq (last $stack) $n) -}}
+{{-       if and (ge $b 0) (eq $e -1) (le (len $stack) $depthB) (not $across) }}{{ $across = $n }}{{ end -}}
+{{-       $stack = initial $stack -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $what := "" -}}
+{{- if and (eq $nb 1) (eq $ne 0) }}{{ $what = "BEGIN without END" -}}
+{{- else if and (eq $nb 0) (eq $ne 1) }}{{ $what = "END without BEGIN" -}}
+{{- else if and (gt (add $nb $ne) 0) (not (and (eq $nb 1) (eq $ne 1))) }}{{ $what = printf "%d BEGIN and %d END marks" $nb $ne -}}
+{{- else if and (eq $nb 1) (lt $e $b) }}{{ $what = "END before BEGIN" -}}
+{{- else if $inside }}{{ $what = printf "inside the block '%s'" $inside -}}
+{{- else if $across }}{{ $what = printf "across the block '%s'" $across -}}
+{{- end -}}
+{{- if $what }}{{ fail (printf "wiscokit: edit %s: the marks are damaged (%s)" .name $what) }}{{ end -}}
+{{- $block := print "# BEGIN wiscokit" $nl -}}
+{{- range .lines }}{{ $block = print $block . $nl }}{{ end -}}
+{{- $block = print $block "# END wiscokit" $nl -}}
+{{- $out := "" -}}
+{{- if eq $b -1 -}}
+{{-   if eq .where "top" }}{{ $out = print $block $t -}}
+{{-   else if eq $t "" }}{{ $out = $block -}}
+{{-   else if hasSuffix "\n" $t }}{{ $out = print $t $block -}}
+{{-   else }}{{ $out = print $t $nl $block -}}
+{{-   end -}}
+{{- else -}}
+{{-   $pre := join "\n" (slice $lines 0 $b) -}}
+{{-   if gt $b 0 }}{{ $pre = print $pre "\n" }}{{ end -}}
+{{-   $post := join "\n" (slice $lines (add1 $e)) -}}
+{{-   $out = print $pre $block $post -}}
+{{- end -}}
+{{- print $bom $out -}}

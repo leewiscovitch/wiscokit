@@ -1,0 +1,10 @@
+# The default profile: it fixes everything but desktop.
+[data.kit]
+    profile = "default"
+    desktop = true
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
+[warnings]
+    configFileTemplateHasChanged = false

@@ -1,0 +1,13 @@
+# work fixes atuin = "off".
+[data.kit]
+    profile = "work"
+    git_name = "Kit Tester"
+    git_email = "tester@example.com"
+    desktop = true
+    secrets = "off"
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
+[warnings]
+    configFileTemplateHasChanged = false

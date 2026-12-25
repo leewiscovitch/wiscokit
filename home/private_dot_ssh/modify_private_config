@@ -1,0 +1,4 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* ~/.ssh/config: the kit's block at the top, one Include line for a site's ~/.ssh/config.d/*.conf */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- includeTemplate "block" (dict "text" .chezmoi.stdin "lines" .kit_blocks.ssh "where" "top" "name" "~/.ssh/config") -}}

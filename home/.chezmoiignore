@@ -1,0 +1,26 @@
+{{- /* What the kit doesn't write here: by OS, by `desktop`, by `skip` ([data.kit]; docs/install.md) */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson }}
+{{- if or (eq .chezmoi.os "windows") (has "bash" $kit.skip) }}
+.bashrc
+.local/share/wiscokit/sh
+.local/share/wiscokit/sh/**
+{{- end }}
+{{- if has "ssh" $kit.skip }}
+.ssh
+.ssh/**
+{{- end }}
+{{- if has "git" $kit.skip }}
+.config/git
+.config/git/**
+{{- end }}
+{{- if has "powershell" $kit.skip }}
+.local/share/wiscokit/ps
+.local/share/wiscokit/ps/**
+{{- end }}
+{{- if has "starship" $kit.skip }}
+.config/starship.toml
+{{- end }}
+{{- if not $kit.desktop }}
+.config/wezterm
+.config/wezterm/**
+{{- end }}

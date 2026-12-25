@@ -1,0 +1,60 @@
+{{- /* The validation every template includes first: [data.kit] checked against the kit's keys, values and
+       profiles (.chezmoidata/profiles.json), then the values in force as JSON. A wrong key or value fails with
+       one line. chezmoi 2.75 prints a fail message shortened to its first and last part ("wiscokit: <the cause>"),
+       so the cause names the key. */ -}}
+{{- $kit := dict -}}
+{{- if hasKey . "kit" }}{{ $kit = .kit }}{{ end -}}
+{{- $known := concat (list "profile" "sign" "skip" "terminal_font" "scheme") .kit_asked -}}
+{{- range $k, $v := $kit -}}
+{{-   if not (has $k $known) }}{{ fail (printf "wiscokit: read [data.kit]: %s is no key of the kit" $k) }}{{ end -}}
+{{- end -}}
+{{- if not (hasKey $kit "profile") }}{{ fail "wiscokit: read [data.kit]: profile is not set" }}{{ end -}}
+{{- $p := $kit.profile -}}
+{{- if or (not (kindIs "string" $p)) (not (regexMatch "^[a-z0-9][a-z0-9_-]*$" (toString $p))) -}}
+{{-   fail (printf "wiscokit: read [data.kit]: profile can't be '%v'" $p) -}}
+{{- end -}}
+{{- $fix := dict -}}
+{{- if hasKey .kit_profiles $p }}{{ $fix = get .kit_profiles $p }}{{ end -}}
+{{- $out := dict "profile" $p -}}
+{{- range $k := .kit_asked -}}
+{{-   if hasKey $kit $k -}}
+{{-     $v := get $kit $k -}}
+{{-     if and (hasKey $fix $k) (ne (toJson $v) (toJson (get $fix $k))) -}}
+{{-       fail (printf "wiscokit: read [data.kit]: %s can't be '%v' with profile '%s'" $k $v $p) -}}
+{{-     end -}}
+{{-     $_ := set $out $k $v -}}
+{{-   else if hasKey $fix $k -}}
+{{-     $_ := set $out $k (get $fix $k) -}}
+{{-   else if and (eq $k "desktop") (eq $.chezmoi.os "windows") -}}
+{{-     $_ := set $out $k true -}}
+{{-   else if eq (len $fix) 0 -}}
+{{-     fail (printf "wiscokit: read [data.kit]: %s is not set and profile '%s' fixes nothing" $k $p) -}}
+{{-   else -}}
+{{-     fail (printf "wiscokit: read [data.kit]: %s is not set and profile '%s' doesn't fix it" $k $p) -}}
+{{-   end -}}
+{{- end -}}
+{{- range $k, $d := .kit_defaults -}}
+{{-   $_ := set $out $k (ternary (get $kit $k) $d (hasKey $kit $k)) -}}
+{{- end -}}
+{{- range $k := list "git_name" "git_email" "terminal_font" "scheme" -}}
+{{-   if not (kindIs "string" (get $out $k)) }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k (get $out $k)) }}{{ end -}}
+{{- end -}}
+{{- range $k := list "terminal_font" "scheme" -}}
+{{-   if eq (get $out $k) "" }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be ''" $k) }}{{ end -}}
+{{- end -}}
+{{- range $k := list "desktop" "sign" -}}
+{{-   if not (kindIs "bool" (get $out $k)) }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k (get $out $k)) }}{{ end -}}
+{{- end -}}
+{{- range $k := list "atuin" "secrets" -}}
+{{-   $v := get $out $k -}}
+{{-   if or (not (kindIs "string" $v)) (not (has $v (get $.kit_choices $k))) -}}
+{{-     fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k $v) -}}
+{{-   end -}}
+{{- end -}}
+{{- if not (kindIs "slice" $out.skip) }}{{ fail (printf "wiscokit: read [data.kit]: skip can't be '%v'" $out.skip) }}{{ end -}}
+{{- range $v := $out.skip -}}
+{{-   if or (not (kindIs "string" $v)) (not (has $v $.kit_choices.skip)) -}}
+{{-     fail (printf "wiscokit: read [data.kit]: skip can't be '%v'" $v) -}}
+{{-   end -}}
+{{- end -}}
+{{- toJson $out -}}

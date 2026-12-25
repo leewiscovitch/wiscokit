@@ -1,0 +1,14 @@
+# homelab fixes nothing: every asked key is given.
+[data.kit]
+    profile = "homelab"
+    git_name = "Kit Tester"
+    git_email = "tester@example.com"
+    atuin = "init"
+    desktop = true
+    secrets = "off"
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
+[warnings]
+    configFileTemplateHasChanged = false

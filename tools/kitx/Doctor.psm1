@@ -1,0 +1,121 @@
+# kitx doctor: one row a thing the kit relies on (name, state ok/missing/off/stale, detail).
+Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
+
+function ConvertTo-KitRow([string]$Name, [string]$State, [string]$Detail) {
+    [pscustomobject]@{ Name = $Name; State = $State; Detail = $Detail }
+}
+
+function Get-KitEffectiveData {
+    # The values in force (check-data's JSON) as a hashtable, or the error line when [data.kit] is wrong.
+    $cz = Get-KitChezmoi
+    $out = & $cz execute-template '{{ includeTemplate "check-data" . }}' 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $line = ($out | Select-Object -Last 1).ToString()
+        $cause = if ($line -match 'error calling fail: (.*)$') { $Matches[1] } else { $line }
+        return [pscustomobject]@{ Data = $null; Error = $cause }
+    }
+    [pscustomobject]@{ Data = (($out -join "`n") | ConvertFrom-Json -AsHashtable); Error = $null }
+}
+
+function Get-KitProfilePath([string]$Shell) {
+    # The shell's own $PROFILE.CurrentUserAllHosts (its folder moves with Documents on Windows).
+    $p = & $Shell -NoLogo -NoProfile -NonInteractive -Command '$PROFILE.CurrentUserAllHosts' 2>$null | Select-Object -Last 1
+    if ($LASTEXITCODE -ne 0 -or -not $p) { return $null }
+    $p
+}
+
+function Measure-KitStart([string]$Exe, [string[]]$Arguments, [int]$Runs = 5) {
+    # Milliseconds the kit adds to an interactive shell's start: the median with the kit, less the median with
+    # KIT_OFF set. CLAUDECODE and CI are taken away for the children (they turn the kit off too).
+    $saved = @{}
+    foreach ($n in 'CLAUDECODE', 'CI', 'KIT_OFF') { $saved[$n] = [Environment]::GetEnvironmentVariable($n); [Environment]::SetEnvironmentVariable($n, $null) }
+    try {
+        $median = {
+            $t = foreach ($i in 1..$Runs) {
+                $sw = [Diagnostics.Stopwatch]::StartNew(); & $Exe @Arguments *> $null; $sw.Stop(); $sw.Elapsed.TotalMilliseconds
+            }
+            ($t | Sort-Object)[[int][math]::Floor($Runs / 2)]
+        }
+        $on = & $median
+        [Environment]::SetEnvironmentVariable('KIT_OFF', '1')
+        $off = & $median
+        [int][math]::Max(0, [math]::Round($on - $off))
+    } finally {
+        foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
+    }
+}
+
+function Get-KitDoctorRow {
+    # Every row; callers print them and exit 1 when one is missing or stale.
+    [CmdletBinding()]
+    param([int]$BudgetMs = 300)
+    $root = Get-KitRoot
+    $rows = [Collections.Generic.List[object]]::new()
+    $cz = Get-KitChezmoi
+    if (-not $cz) { $rows.Add((ConvertTo-KitRow 'chezmoi' 'missing' 'not on the PATH (and KIT_CHEZMOI not set)')); return $rows }
+    $v = (& $cz --version 2>&1 | Select-Object -First 1) -replace '^chezmoi version (v\S+?),.*$', '$1'
+    $rows.Add((ConvertTo-KitRow 'chezmoi' 'ok' $v))
+
+    $eff = Get-KitEffectiveData
+    if ($eff.Error -match 'check-data: no such file|cannot find the file') {
+        $rows.Add((ConvertTo-KitRow 'data' 'missing' "chezmoi's source is not the kit: chezmoi init --source <the kit's clone>")); return $rows
+    }
+    if ($eff.Error -match 'profile is not set') { $rows.Add((ConvertTo-KitRow 'data' 'missing' 'no [data.kit]: chezmoi init')); return $rows }
+    if ($eff.Error) { $rows.Add((ConvertTo-KitRow 'data' 'stale' $eff.Error)); return $rows }
+    $d = $eff.Data
+    $rows.Add((ConvertTo-KitRow 'data' 'ok' "profile $($d.profile)"))
+
+    $blocks = (Get-Content -Raw (Join-Path $root 'home/.chezmoidata/blocks.json') | ConvertFrom-Json).kit_blocks
+    $home_ = if ($IsWindows) { $env:USERPROFILE } else { $env:HOME }
+    $want = @(
+        @{ Name = 'block ~/.bashrc'; Skip = 'bash'; Lines = $blocks.bash; Path = (Join-Path $home_ '.bashrc'); Os = -not $IsWindows }
+        @{ Name = 'block ~/.ssh/config'; Skip = 'ssh'; Lines = $blocks.ssh; Path = (Join-Path $home_ '.ssh/config'); Os = $true }
+    )
+    foreach ($w in $want) {
+        if (-not $w.Os) { continue }
+        if ($d.skip -contains $w.Skip) { $rows.Add((ConvertTo-KitRow $w.Name 'off' "skip has $($w.Skip): a site keeps it")); continue }
+        $s = Test-KitBlock -Path $w.Path -Lines ([string[]]$w.Lines)
+        $rows.Add((ConvertTo-KitRow $w.Name $s.State $s.Detail))
+    }
+    $shells = @(@{ Shell = 'pwsh'; Lines = $blocks.pwsh })
+    if ($IsWindows) { $shells += @{ Shell = 'powershell.exe'; Lines = $blocks.powershell } }
+    foreach ($sh in $shells) {
+        $name = "block $($sh.Shell) profile"
+        if ($d.skip -contains 'powershell') { $rows.Add((ConvertTo-KitRow $name 'off' 'skip has powershell: a site keeps it')); continue }
+        if (-not (Get-Command $sh.Shell -ErrorAction SilentlyContinue)) { $rows.Add((ConvertTo-KitRow $name 'off' "$($sh.Shell) is not installed")); continue }
+        $p = Get-KitProfilePath $sh.Shell
+        if (-not $p) { $rows.Add((ConvertTo-KitRow $name 'stale' "$($sh.Shell) gave no profile path")); continue }
+        $s = Test-KitBlock -Path $p -Lines ([string[]]$sh.Lines)
+        $rows.Add((ConvertTo-KitRow $name $s.State $s.Detail))
+    }
+
+    if (Test-Path (Join-Path $root '.git')) {
+        $hp = & git -C $root config --get core.hooksPath 2>$null
+        if ($hp -eq '.githooks') { $rows.Add((ConvertTo-KitRow 'hook' 'ok' 'core.hooksPath is .githooks')) }
+        else { $rows.Add((ConvertTo-KitRow 'hook' 'missing' "in $root run: git config core.hooksPath .githooks")) }
+    } else { $rows.Add((ConvertTo-KitRow 'hook' 'off' "$root is no git clone")) }
+
+    $pp = if ($env:KIT_PRIVATE_PATTERNS) { $env:KIT_PRIVATE_PATTERNS } else { Join-Path $home_ '.config/wiscokit/private-patterns' }
+    if (Test-Path -LiteralPath $pp) {
+        $n = @(Get-Content -LiteralPath $pp | Where-Object { $_ -and $_ -notmatch '^\s*#' }).Count
+        $rows.Add((ConvertTo-KitRow 'patterns' 'ok' "$n pattern(s) in $pp"))
+    } else { $rows.Add((ConvertTo-KitRow 'patterns' 'off' "none ($pp, optional)")) }
+
+    $starts = @()
+    if (-not $IsWindows -and ($d.skip -notcontains 'bash') -and (Get-Command bash -ErrorAction SilentlyContinue)) {
+        $starts += @{ Name = 'start bash'; Exe = 'bash'; Args = @('-i', '-c', 'exit') }
+    }
+    if (($d.skip -notcontains 'powershell') -and (Get-Command pwsh -ErrorAction SilentlyContinue)) {
+        $starts += @{ Name = 'start pwsh'; Exe = 'pwsh'; Args = @('-NoLogo', '-NoExit', '-Command', 'exit') }
+    }
+    foreach ($s in $starts) {
+        $ms = Measure-KitStart $s.Exe $s.Args
+        $state = if ($ms -le $BudgetMs) { 'ok' } else { 'stale' }
+        $rows.Add((ConvertTo-KitRow $s.Name $state "$ms ms added by the kit (budget $BudgetMs ms)"))
+    }
+    $rows
+}
+
+Export-ModuleMember -Function Get-KitDoctorRow, Get-KitEffectiveData, Get-KitProfilePath, Measure-KitStart

@@ -1,0 +1,15 @@
+# A headless host a site manages: no ssh, git or packages from the kit, a site's own atuin block.
+[data.kit]
+    profile = "homelab"
+    git_name = ""
+    git_email = ""
+    atuin = "site"
+    desktop = false
+    secrets = "off"
+    skip = ["ssh", "git", "packages"]
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
+[warnings]
+    configFileTemplateHasChanged = false

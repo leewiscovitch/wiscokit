@@ -1,0 +1,15 @@
+{
+  "kit_blocks": {
+    "bash": [
+      "case $- in *i*) if [ -r \"$HOME/.local/share/wiscokit/sh/kit.bash\" ]; then . \"$HOME/.local/share/wiscokit/sh/kit.bash\"; fi ;; esac"
+    ],
+    "ssh": ["Include config.d/*.conf"],
+    "pwsh": [
+      "if (Test-Path \"$HOME/.local/share/wiscokit/ps/kit.ps1\") { . \"$HOME/.local/share/wiscokit/ps/kit.ps1\" }"
+    ],
+    "powershell": [
+      "# wiscokit is for PowerShell 7 (pwsh): this profile is Windows PowerShell 5.1's, where the kit adds nothing.",
+      "# Start pwsh for the kit's setup; these two lines are the kit's and come back on the next apply."
+    ]
+  }
+}

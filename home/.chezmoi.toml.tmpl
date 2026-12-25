@@ -1,0 +1,36 @@
+{{- /* chezmoi's config for this machine, written by `chezmoi init`. Asks only what the profile doesn't fix
+       (.chezmoidata/profiles.json) and never asks again for a value the config already has. A machine with no
+       prompt gets this file written for it (docs/install.md "A site sets it up first"). */ -}}
+{{- $profiles := (include ".chezmoidata/profiles.json" | fromJson) -}}
+{{- $old := dict -}}
+{{- if hasKey . "kit" }}{{ $old = .kit }}{{ end -}}
+{{- $known := concat (list "profile" "sign" "skip" "terminal_font" "scheme") $profiles.kit_asked -}}
+{{- range $k, $v := $old -}}
+{{-   if not (has $k $known) }}{{ fail (printf "wiscokit: read [data.kit]: %s is no key of the kit" $k) }}{{ end -}}
+{{- end -}}
+{{- $p := "" -}}
+{{- if hasKey $old "profile" }}{{ $p = $old.profile -}}
+{{- else -}}
+{{-   $p = promptChoice "profile (default, work, homelab, or own: a name of your own)" (list "default" "work" "homelab" "own") -}}
+{{-   if eq $p "own" }}{{ $p = promptString "own profile name (lowercase letters, digits, - or _)" }}{{ end -}}
+{{- end -}}
+{{- $fix := dict -}}
+{{- if hasKey $profiles.kit_profiles $p }}{{ $fix = get $profiles.kit_profiles $p }}{{ end -}}
+{{- $kit := dict "profile" $p -}}
+{{- range $k, $v := $old }}{{ $_ := set $kit $k $v }}{{ end -}}
+{{- range $k, $v := $fix }}{{ if not (hasKey $kit $k) }}{{ $_ := set $kit $k $v }}{{ end }}{{ end -}}
+{{- if not (hasKey $kit "git_name") }}{{ $_ := set $kit "git_name" (promptStringOnce . "kit.git_name" "git name (your commits' author name)") }}{{ end -}}
+{{- if not (hasKey $kit "git_email") }}{{ $_ := set $kit "git_email" (promptStringOnce . "kit.git_email" "git email (your commits' author address)") }}{{ end -}}
+{{- if not (hasKey $kit "atuin") }}{{ $_ := set $kit "atuin" (promptChoiceOnce . "kit.atuin" "atuin (off, init: the kit starts it, site: a site's own block does)" $profiles.kit_choices.atuin) }}{{ end -}}
+{{- if not (hasKey $kit "desktop") -}}
+{{-   if eq .chezmoi.os "windows" }}{{ $_ := set $kit "desktop" true -}}
+{{-   else }}{{ $_ := set $kit "desktop" (promptBoolOnce . "kit.desktop" "desktop (false on a headless host: no terminal, editor or fonts)") }}{{ end -}}
+{{- end -}}
+{{- if not (hasKey $kit "secrets") -}}
+{{-   if eq $p "work" }}{{ warnf "wiscokit: on a work machine, say bitwarden only if its rules allow a password manager's CLI" }}{{ end -}}
+{{-   $_ := set $kit "secrets" (promptChoiceOnce . "kit.secrets" "secrets (off, bitwarden: templates may call the bw CLI)" $profiles.kit_choices.secrets) -}}
+{{- end -}}
+{{ dict "data" (dict "kit" $kit) | toToml }}
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]

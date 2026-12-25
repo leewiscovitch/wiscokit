@@ -4,10 +4,14 @@ param([Parameter(Position = 0)][string]$Command, [Parameter(ValueFromRemainingAr
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Common.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Scan.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Doctor.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
   scan [--staged] [--messages <range>] [--self-test] [paths...]   look for values of a site (exit 1 on a hit)
+  doctor [--json]      what the kit relies on, a row each (exit 1 when one is missing or stale)
+  status               what changed since the last apply, and who changed it
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -46,8 +50,36 @@ function Invoke-ScanCommand([string[]]$Argv) {
     exit 0
 }
 
+function Invoke-DoctorCommand([string[]]$Argv) {
+    $json = $false
+    foreach ($a in $Argv) {
+        switch ($a) {
+            '--help' { 'usage: kitx doctor [--json]'; exit 0 }
+            '--json' { $json = $true }
+            default { Stop-Kit 'run doctor' "no option '$a'" 2 }
+        }
+    }
+    $rows = @(Get-KitDoctorRow)
+    if ($json) { ConvertTo-Json -InputObject $rows -Depth 3 }
+    else { $rows | Format-Table -AutoSize Name, State, Detail | Out-String -Width 200 | ForEach-Object { $_.TrimEnd() } }
+    if ($rows | Where-Object { $_.State -in 'missing', 'stale' }) { exit 1 }
+    exit 0
+}
+
+function Invoke-StatusCommand([string[]]$Argv) {
+    foreach ($a in $Argv) {
+        if ($a -eq '--help') { 'usage: kitx status'; exit 0 }
+        Stop-Kit 'run status' "no option '$a'" 2
+    }
+    $lines = Get-KitStatusLine
+    if ($lines.Count -eq 0) { 'nothing to do: every file is as the kit writes it' } else { $lines }
+    exit 0
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
+    'doctor' { Invoke-DoctorCommand $Rest }
+    'status' { Invoke-StatusCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }

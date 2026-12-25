@@ -1,0 +1,4 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* ~/.bashrc: the kit's block (.chezmoidata/blocks.json "bash"), at the end or in marks a site placed */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- includeTemplate "block" (dict "text" .chezmoi.stdin "lines" .kit_blocks.bash "where" "end" "name" "~/.bashrc") -}}
