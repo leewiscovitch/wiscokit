@@ -35,6 +35,7 @@
             ]
           },
           "desktop": { "type": "boolean", "description": "only when [data.kit] desktop is true" },
+          "secrets": { "type": "boolean", "description": "optional; true: only when [data.kit] secrets is bitwarden (its winget id is in windows-secrets.dsc.yaml)" },
           "cmd": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "the commands kitx doctor looks for, the first found counts; empty for a font" },
           "winget": { "type": ["string", "null"], "description": "the same tool's id in packages/windows.dsc.yaml, or null" },
           "why": { "type": "string", "minLength": 10 }

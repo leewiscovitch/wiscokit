@@ -1,0 +1,18 @@
+{{- /* The kit's worked example of a secret (docs/secrets.md): the password of the Bitwarden item
+       "wiscokit-example", read by bw when chezmoi renders this file, written with mode 0600 (private_).
+       Only with secrets = "bitwarden": .chezmoiignore leaves the file out otherwise, so bw is never called, and
+       this template renders nothing then (chezmoi writes no empty file). bw absent, or no BW_SESSION (bw
+       locked), stops the apply with a line naming the item before bw is asked; a value is never empty in a file.
+       Under --skip-secrets (kitx status, a diff for a log) the checks are skipped and chezmoi leaves the file
+       out. chezmoi 2.75 prints a fail message as its first and last ": "-part, so the cause holds no ": ". */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if eq $kit.secrets "bitwarden" -}}
+{{-   $item := "wiscokit-example" -}}
+{{-   $skip := false -}}
+{{-   range .chezmoi.args }}{{ if or (eq . "--skip-secrets") (eq . "--skip-secrets=true") }}{{ $skip = true }}{{ end }}{{ end -}}
+{{-   if not $skip -}}
+{{-     if not (lookPath "bw") }}{{ fail (printf "wiscokit: the item %s can't be read, bw is not on the PATH (kitx pkg installs it)" $item) }}{{ end -}}
+{{-     if not (env "BW_SESSION") }}{{ fail (printf "wiscokit: the item %s can't be read, bw is locked (no BW_SESSION, see docs/secrets.md)" $item) }}{{ end -}}
+{{-   end -}}
+{{    (bitwarden "item" $item).login.password }}
+{{  end -}}

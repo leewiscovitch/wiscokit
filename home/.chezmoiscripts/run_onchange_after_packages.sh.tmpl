@@ -1,7 +1,7 @@
 {{- /* The Linux tools from packages/linux.json, installed by tools/pkg-linux.sh (docs/packages.md). An after script:
        the files land first, and a run that couldn't install something exits 1, so chezmoi doesn't record it and
        the next apply runs it again. It runs again whenever the list or the installer changes (both are in the
-       text, the installer as its sha256). Empty (not run) on Windows, with `skip` packages, or on a machine that
+       text, the installer as its sha256). A tool with `secrets` only with secrets = "bitwarden". Empty (not run) on Windows, with `skip` packages, or on a machine that
        isn't amd64 (the pins are amd64 builds). */ -}}
 {{- $kit := includeTemplate "check-data" . | fromJson -}}
 {{- if and (eq .chezmoi.os "linux") (not (has "packages" $kit.skip)) -}}
@@ -19,6 +19,8 @@ exec sh '{{ $script | replace "'" "'\\''" }}' <<'KIT_LIST'
 {{-     $cmds := ternary (join "," .cmd) "-" (gt (len .cmd) 0) }}
 {{-     if and .desktop (not $kit.desktop) }}
 off {{ .name }} desktop only
+{{-     else if and (hasKey . "secrets") .secrets (ne $kit.secrets "bitwarden") }}
+off {{ .name }} secrets is off
 {{-     else if .apt }}
 apt {{ .name }} {{ .apt }} {{ $cmds }}
 {{-     else }}

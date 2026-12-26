@@ -99,9 +99,17 @@ Describe 'the package files' {
             $o | Should -Match ([regex]::Escape("[$i]"))
         }
     }
-    It 'linux.json and windows.dsc.yaml name the same tools' {
-        $linked = @($script:linux.tools | Where-Object winget | ForEach-Object winget)
+    It 'linux.json and windows.dsc.yaml name the same tools; the secrets tools are windows-secrets.dsc.yaml''s' {
+        $secrets = @($script:linux.tools | Where-Object { $_.PSObject.Properties['secrets'] -and $_.secrets })
+        $linked = @($script:linux.tools | Where-Object { $_.winget -and $_ -notin $secrets } | ForEach-Object winget)
         ($linked | Sort-Object) | Should -Be ($script:dsc | Sort-Object)
+        (@($secrets | ForEach-Object winget) | Sort-Object) | Should -Be ($script:dscSecrets | Sort-Object)
+    }
+    It 'the Linux list leaves the secrets tools off with secrets off' {
+        $off = @(Get-KitLinuxList -Desktop $true -Secrets $false)
+        $off | Should -Contain 'off bw secrets is off'
+        $on = @(Get-KitLinuxList -Desktop $true -Secrets $true)
+        @($on | Where-Object { $_ -like 'rel bw bin *' }).Count | Should -Be 1
     }
     It 'every VS Code extension has an id, a where and a why' {
         $e = (Get-Content -Raw (Join-Path $script:pk 'vscode-extensions.json') | ConvertFrom-Json).extensions
@@ -124,13 +132,15 @@ Describe 'the chezmoi script' -Skip:(-not $IsLinux) {
             @(& $script:cz --source $script:root --config $c execute-template --no-tty --file $t 2>&1 | ForEach-Object { "$_" })
         }
     }
-    It 'renders the same list as kitx (desktop <D>)' -ForEach @(@{ D = $true }, @{ D = $false }) {
-        $out = Render 'default' @('skip = \["packages"\]', 'skip = []', 'desktop = true', "desktop = $("$D".ToLower())")
+    It 'renders the same list as kitx (desktop <D>, secrets <S>)' -ForEach @(
+        @{ D = $true; S = 'off' }, @{ D = $false; S = 'off' }, @{ D = $true; S = 'bitwarden' }) {
+        $out = Render 'homelab' @('skip = \["packages"\]', 'skip = []', 'desktop = true', "desktop = $("$D".ToLower())",
+            'secrets = "off"', "secrets = `"$S`"")
         $i = [array]::IndexOf($out, "exec sh '$((Join-Path $script:root 'tools/pkg-linux.sh'))' <<'KIT_LIST'")
         $i | Should -BeGreaterThan 0
         $list = $out[($i + 1)..($out.Count - 2)]
         $out[-1] | Should -Be 'KIT_LIST'
-        $list | Should -Be @(Get-KitLinuxList -Desktop $D)
+        $list | Should -Be @(Get-KitLinuxList -Desktop $D -Secrets ($S -eq 'bitwarden'))
     }
     It 'carries the installer''s sha256, so a change to it runs the script again' {
         $out = Render 'default' @('skip = \["packages"\]', 'skip = []')
@@ -161,6 +171,14 @@ Describe 'tools/pkg-linux.sh' -Skip:(-not $IsLinux) {
         $s.Code | Should -Be 0
         $s.Out | Should -Contain 'curl: would install (apt)'
         $s.Out | Should -Contain 'kitdemo: would install 1.2.3 (bin)'
+    }
+    It 'adds unzip to the apt install when a release is a zip and there is none' {
+        $bin = Join-Path $script:tmp "nounzip-$([guid]::NewGuid())"; New-Item -ItemType Directory $bin | Out-Null
+        & /bin/sh -c 'ln -s /usr/bin/* "$1" && rm -f "$1/unzip" "$1/dpkg-query" && printf "#!/bin/sh\nexit 1\n" > "$1/dpkg-query" && chmod +x "$1/dpkg-query"' sh $bin
+        $line = "rel kitzip bin file:///nowhere/kitzip.zip $('0' * 64) 1.0 kitzip kitzip"
+        $s = Installer @($line) @{ KIT_PKG_DRY = '1'; PATH = $bin }
+        $s.Code | Should -Be 0
+        $s.Out | Should -Contain 'unzip: would install (apt)'
     }
     It 'installs a release into ~/.local/bin, stamps it, and says ok the second time' {
         $r = LocalRelease 'kitdemo'

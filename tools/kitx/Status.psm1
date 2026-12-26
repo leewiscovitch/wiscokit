@@ -1,4 +1,5 @@
 # kitx status: chezmoi status in words (each changed target and who changed it), and the profiles' blocks.
+# Files holding a secret are not compared (docs/secrets.md).
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
@@ -28,7 +29,9 @@ function Get-KitStatusLine {
     param()
     $cz = Get-KitChezmoi
     if (-not $cz) { Stop-Kit 'read the status' "chezmoi isn't installed" }
-    $out = & $cz status 2>&1
+    # --skip-secrets: a status never asks bw for an item (it works with bw locked, and prints no value); a file
+    # holding a secret is then not compared, and kitx status says so
+    $out = & $cz status --skip-secrets 2>&1
     if ($LASTEXITCODE -ne 0) { Stop-Kit 'read the status' "chezmoi status: $(($out | Select-Object -Last 1))" }
     $lines = @($out | Where-Object { $_ } | ForEach-Object { ConvertTo-KitStatusWord $_.ToString() })
     $eff = Get-KitEffectiveData

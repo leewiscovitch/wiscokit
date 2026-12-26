@@ -29,7 +29,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | `git_name`, `git_email` | text, may be empty | the `[user]` of `~/.config/git/config`; both empty: no `[user]` (your `~/.gitconfig` gives it) |
 | `atuin` | `off`, `init`, `site` | `init`: the kit's shell block starts atuin. `site`: a site's own block does, and the kit binds none of the history keys. `off`: no atuin; Ctrl+R is the shell's own search (pwsh) or fzf's (bash) ([shell.md](shell.md)) |
 | `desktop` | `true`, `false` | `false`: a headless host: no terminal, editor or font files (not asked on Windows: `true`) |
-| `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI (Task 8) |
+| `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI ([secrets.md](secrets.md)) |
 | `sign` | `false`, `true` | PowerShell files loaded from the signed copies (Task 9); default `false` |
 | `skip` | a list of `ssh`, `git`, `bash`, `powershell`, `starship`, `packages` | parts a site keeps itself: the kit writes nothing of them; default empty |
 | `terminal_font` | a font family's name | the font of both terminals ([terminal.md](terminal.md)); default `JetBrainsMono Nerd Font Mono` |

@@ -57,6 +57,27 @@ function Get-KitStartBudget([bool]$Windows = $IsWindows) {
     if ($Windows) { 800 } else { 300 }
 }
 
+function Get-KitSecretsRow {
+    # The secrets row: off, or bw's server and state from `bw status` (which reads no item). Locked is ok (an
+    # apply needs `bw unlock` first); not logged in is missing.
+    param([hashtable]$Data)
+    if (-not ($Data.ContainsKey('secrets') -and $Data.secrets -eq 'bitwarden')) { return (ConvertTo-KitRow 'secrets' 'off' 'secrets is off') }
+    $bw = Get-Command bw -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $bw) { return (ConvertTo-KitRow 'secrets' 'missing' 'bw is not on the PATH: kitx pkg') }
+    $out = @(& $bw.Source status 2>$null | ForEach-Object { "$_" })
+    $line = $out | Where-Object { $_.TrimStart().StartsWith('{') } | Select-Object -Last 1
+    $j = $null
+    if ($line) { try { $j = $line | ConvertFrom-Json } catch { $j = $null } }
+    if (-not $j -or -not $j.PSObject.Properties['status']) { return (ConvertTo-KitRow 'secrets' 'stale' "bw status gave no answer ($($bw.Source))") }
+    $server = if ($j.PSObject.Properties['serverUrl'] -and $j.serverUrl) { $j.serverUrl } else { 'bitwarden.com' }
+    switch ($j.status) {
+        'unlocked' { ConvertTo-KitRow 'secrets' 'ok' "bw: $server, unlocked" }
+        'locked' { ConvertTo-KitRow 'secrets' 'ok' "bw: $server, locked (bw unlock before chezmoi apply)" }
+        'unauthenticated' { ConvertTo-KitRow 'secrets' 'missing' "bw: $server, unauthenticated (bw login)" }
+        default { ConvertTo-KitRow 'secrets' 'stale' "bw: $server, $($j.status)" }
+    }
+}
+
 function Get-KitDoctorRow {
     # Every row; callers print them and exit 1 when one is missing or stale.
     [CmdletBinding()]
@@ -114,6 +135,7 @@ function Get-KitDoctorRow {
     } else { $rows.Add((ConvertTo-KitRow 'patterns' 'off' "none ($pp, optional)")) }
 
     foreach ($r in Get-KitToolRow -Data $d) { $rows.Add($r) }
+    $rows.Add((Get-KitSecretsRow -Data $d))
 
     $starts = @()
     if (-not $IsWindows -and ($d.skip -notcontains 'bash') -and (Get-Command bash -ErrorAction SilentlyContinue)) {
@@ -131,4 +153,4 @@ function Get-KitDoctorRow {
     $rows
 }
 
-Export-ModuleMember -Function Get-KitDoctorRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart
+Export-ModuleMember -Function Get-KitDoctorRow, Get-KitSecretsRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart

@@ -20,13 +20,19 @@ function Get-KitWingetId {
     @($ids)
 }
 
+function Test-KitSecretsTool($Tool) {
+    # A tool of linux.json that is there only with [data.kit] secrets = "bitwarden" (its optional `secrets`).
+    [bool]($Tool.PSObject.Properties['secrets'] -and $Tool.secrets)
+}
+
 function Get-KitLinuxList {
     # The lines tools/pkg-linux.sh reads, from linux.json: the same text the chezmoi script renders.
-    param([string]$Path = (Get-KitPkgPath 'linux.json'), [bool]$Desktop = $false)
+    param([string]$Path = (Get-KitPkgPath 'linux.json'), [bool]$Desktop = $false, [bool]$Secrets = $false)
     $j = Read-KitJson $Path
     foreach ($t in $j.tools) {
         $cmds = if (@($t.cmd).Count -gt 0) { @($t.cmd) -join ',' } else { '-' }
         if ($t.desktop -and -not $Desktop) { "off $($t.name) desktop only" }
+        elseif ((Test-KitSecretsTool $t) -and -not $Secrets) { "off $($t.name) secrets is off" }
         elseif ($t.apt) { "apt $($t.name) $($t.apt) $cmds" }
         else { $r = $t.release; "rel $($t.name) $($r.into) $($r.url) $($r.sha256) $($r.version) $($r.bin) $cmds" }
     }
@@ -104,8 +110,8 @@ function Invoke-KitPkgWindows {
 
 function Invoke-KitPkgLinux {
     # Feeds the list to tools/pkg-linux.sh; its lines are printed as they come. Returns its exit code.
-    param([switch]$Dry, [bool]$Desktop = $false, [string[]]$List)
-    if (-not $PSBoundParameters.ContainsKey('List')) { $List = @(Get-KitLinuxList -Desktop $Desktop) }
+    param([switch]$Dry, [bool]$Desktop = $false, [bool]$Secrets = $false, [string[]]$List)
+    if (-not $PSBoundParameters.ContainsKey('List')) { $List = @(Get-KitLinuxList -Desktop $Desktop -Secrets $Secrets) }
     $sh = Join-Path (Get-KitRoot) 'tools' 'pkg-linux.sh'
     $saved = $env:KIT_PKG_DRY
     try {
@@ -147,6 +153,8 @@ function Get-KitToolRow {
         $name = "tool $($t.name)"
         $desktop = if ($Data.ContainsKey('desktop')) { [bool]$Data.desktop } else { $false }
         if ($t.desktop -and -not $desktop) { [pscustomobject]@{ Name = $name; State = 'off'; Detail = 'desktop only' }; continue }
+        $secrets = $Data.ContainsKey('secrets') -and $Data.secrets -eq 'bitwarden'
+        if ((Test-KitSecretsTool $t) -and -not $secrets) { [pscustomobject]@{ Name = $name; State = 'off'; Detail = 'secrets is off' }; continue }
         if (@($t.cmd).Count -eq 0) {
             $found = Test-KitFont 'JetBrainsMono'
             $s = if ($found) { 'ok' } else { 'missing' }

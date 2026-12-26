@@ -23,7 +23,7 @@ with `skip = ["packages"]` in `[data.kit]`.
 | Atuin | the shell history (with `atuin` on) | `Atuinsh.Atuin` | upstream's static build, pinned |
 | VS Code | the editor (desktop) | `Microsoft.VisualStudioCode` | Microsoft's `.deb`, pinned first install (desktop only) |
 | JetBrainsMono Nerd Font | the terminal's and editor's font (desktop) | `DEVCOM.JetBrainsMonoNerdFont` | the Nerd Fonts archive, pinned, into `~/.local/share/fonts/wiscokit/` (desktop only) |
-| Bitwarden CLI | `bw`, only with `secrets = "bitwarden"` | `Bitwarden.CLI` (`packages/windows-secrets.dsc.yaml`) | Task 8 |
+| Bitwarden CLI | `bw`, only with `secrets = "bitwarden"` ([secrets.md](secrets.md)) | `Bitwarden.CLI` (`packages/windows-secrets.dsc.yaml`) | upstream's OSS build (a zip), pinned (only with `secrets = "bitwarden"`; `unzip` comes by apt when missing) |
 
 Each Linux entry's `why` in `linux.json` says why it is apt or a pin. The rule: **apt where both Ubuntu's LTS
 (26.04) and Debian stable (13) carry a version with what the kit's config uses**, else upstream's release, pinned
@@ -36,7 +36,7 @@ by version and SHA-256 (read 2026-12-25):
 - **PowerShell is a pin of Microsoft's own `.deb`**, not its apt repository: neither distribution carries
   PowerShell, and Microsoft's repository has no Ubuntu interim release (26.10 has none), so the one `.deb` for
   both is pinned. (The plan allowed the repository as a special case; looked at, the `.deb` covers more.)
-- chezmoi, WezTerm, VS Code and the font are in neither archive.
+- chezmoi, WezTerm, VS Code, the font and the Bitwarden CLI are in neither archive.
 - The pins are amd64 builds. On another architecture the chezmoi script says so and installs nothing; install the
   tools by hand there.
 

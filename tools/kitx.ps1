@@ -79,6 +79,10 @@ function Invoke-StatusCommand([string[]]$Argv) {
     }
     $lines = Get-KitStatusLine
     if ($lines.Count -eq 0) { 'nothing to do: every file is as the kit writes it' } else { $lines }
+    $d = Get-KitData
+    if ($d.ContainsKey('secrets') -and $d.secrets -eq 'bitwarden') {
+        'secrets not read: a file holding one was not compared (chezmoi apply reads it; docs/secrets.md)'
+    }
     exit 0
 }
 
@@ -107,7 +111,8 @@ function Invoke-PkgCommand {
         exit $rc
     }
     $desktop = $d.ContainsKey('desktop') -and [bool]$d.desktop
-    Invoke-KitPkgLinux -Dry:$dry -Desktop $desktop | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }
+    $secrets = $d.ContainsKey('secrets') -and $d.secrets -eq 'bitwarden'
+    Invoke-KitPkgLinux -Dry:$dry -Desktop $desktop -Secrets $secrets | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }
     exit $rc
 }
 

@@ -64,6 +64,13 @@ if [ -n "$rel_lines" ] && ! which_ curl >/dev/null; then
     done
 fi
 
+# a release in a zip needs unzip: a bare server image has none, so it joins the apt install
+case $rel_lines in *.zip\ *)
+    if ! which_ unzip >/dev/null; then
+        apt_installed unzip || { apt_names="$apt_names unzip"; apt_pkgs="$apt_pkgs unzip"; }
+    fi ;;
+esac
+
 # apt: one update and one install for every missing package (sudo asks once; its timestamp covers the rest)
 if [ -n "$apt_pkgs" ]; then
     if [ -n "$dry" ]; then

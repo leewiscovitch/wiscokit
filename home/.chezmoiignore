@@ -34,3 +34,6 @@ AppData/**
 {{- if eq .chezmoi.os "windows" }}
 .local/bin/kitx
 {{- end }}
+{{- if ne $kit.secrets "bitwarden" }}
+.config/wiscokit/example-token
+{{- end }}

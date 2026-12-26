@@ -143,6 +143,24 @@
       "why": "the shell history; its bash hook needs atuin's own preexec (18.18.0 and later): Debian 13 has 18.6.1, Ubuntu 26.04 18.8.0, so upstream's static build, the version winget installs"
     },
     {
+      "name": "bw",
+      "apt": null,
+      "release": {
+        "url": "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-oss-linux-2026.11.2.zip",
+        "version": "2026.11.2",
+        "sha256": "c03ed7f6612a39e9850b53db9154358e301679a162b06f31acd428be3fa6bd88",
+        "bin": "bw",
+        "into": "bin"
+      },
+      "desktop": false,
+      "secrets": true,
+      "cmd": [
+        "bw"
+      ],
+      "winget": "Bitwarden.CLI",
+      "why": "the Bitwarden CLI, only with secrets = bitwarden: chezmoi's bitwarden function runs it. In neither archive; upstream's OSS build (no enterprise-only commands, which a self-hosted Vaultwarden doesn't have either), one program in a zip"
+    },
+    {
       "name": "wezterm",
       "apt": null,
       "release": {
