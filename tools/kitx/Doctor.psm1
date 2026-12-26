@@ -51,10 +51,16 @@ function Measure-KitStart([string]$Exe, [string[]]$Arguments, [string[]]$OffArgu
     }
 }
 
+function Get-KitStartBudget([bool]$Windows = $IsWindows) {
+    # Milliseconds the kit may add to a shell's start: 300, and 800 on Windows, where Starship's and zoxide's init
+    # alone take 200 to 300 ms on the test machine and the owner chose to keep them (the plan, Task 4).
+    if ($Windows) { 800 } else { 300 }
+}
+
 function Get-KitDoctorRow {
     # Every row; callers print them and exit 1 when one is missing or stale.
     [CmdletBinding()]
-    param([int]$BudgetMs = 300)
+    param([int]$BudgetMs = (Get-KitStartBudget))
     $root = Get-KitRoot
     $rows = [Collections.Generic.List[object]]::new()
     $cz = Get-KitChezmoi
@@ -125,4 +131,4 @@ function Get-KitDoctorRow {
     $rows
 }
 
-Export-ModuleMember -Function Get-KitDoctorRow, Get-KitEffectiveData, Get-KitProfilePath, Measure-KitStart
+Export-ModuleMember -Function Get-KitDoctorRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart

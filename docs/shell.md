@@ -89,7 +89,9 @@ bash's part runs the tools each time: it adds 40 to 100 ms all told (below), so 
 
 `kitx doctor`'s rows `start bash` and `start pwsh` are the median of five interactive starts with the kit less
 five with `KIT_OFF=1`; pwsh's baseline also imports PSReadLine (an interactive pwsh loads it anyway; the kit only
-loads it first). The budget is 300 ms. The same measure, ten or more starts each way:
+loads it first). The budget is 300 ms, and 800 ms on Windows, where Starship's and zoxide's init alone take 200
+to 300 ms on the test machine; the owner keeps them for now and will revisit it (the plan, Task 4). The same
+measure, ten or more starts each way:
 
 ```powershell
 Import-Module ~/src/wiscokit/tools/kitx/Doctor.psm1
@@ -120,14 +122,14 @@ it `EditMode`), Starship's code 50 to 110 ms (with the Utility module), zoxide's
 The numbers move by tens of milliseconds between two runs of the same measure on a VM, by hundreds on the Windows
 one.
 
-**Windows is over the budget.** On the Windows test machine pwsh's own start is slow, and what the kit loads costs
+**Windows has a budget of its own.** On the Windows test machine pwsh's own start is slow, and what the kit loads costs
 more there, part by part (an SSH session, PSReadLine's import included): the guard and the helpers 80 to 140 ms
 (the cost of running a profile's first lines at all: the same with no regular expression), PSReadLine's options
 100 to 170 ms, Starship's code 100 to 280 ms (alone, with both modules already loaded: 150 to 200 ms), zoxide's 50
 to 90 ms. pwsh says so itself above 500 ms: `Loading personal and system profiles took 719ms.` under its banner.
-Taking Starship or zoxide out would meet it; deferring them past the first prompt would draw a plain prompt first.
-That is the owner's call (the plan's status note); until then `kitx doctor`'s `start pwsh` row says `stale` on
-such a machine.
+Taking Starship or zoxide out would meet 300 ms; deferring them past the first prompt would draw a plain prompt
+first. The owner kept them and raised Windows' budget to 800 ms for now, to revisit (the plan's status note of
+Task 4); the 476 to 760 ms measured there are within it.
 
 ## What was seen
 

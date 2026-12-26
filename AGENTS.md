@@ -10,7 +10,7 @@ This repository is public. `CLAUDE.md` imports this file.
   `private-patterns` when it has one.
 - A line holding `kit-scan:ok` is skipped by the scan: only for the scan's own fixtures, never for a real value.
 - **Non-interactive shells are untouched.** What the kit adds to a shell runs only when it is interactive and
-  returns at once when `CLAUDECODE`, `CI` or `KIT_OFF` is set. At most 300 ms added to shell start.
+  returns at once when `CLAUDECODE`, `CI` or `KIT_OFF` is set. At most 300 ms added to shell start (800 ms on Windows).
 - **Whole files or marked blocks, nothing else.** The marks are exactly `# BEGIN wiscokit` and `# END wiscokit`.
   Damaged marks stop the apply with a line; a file's encoding and line ends are kept.
 - **No silent fix-ups:** an unknown key or value, a missing item or a bad JSON file stops with one line.

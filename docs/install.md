@@ -160,7 +160,7 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
 
 - `doctor`'s states: `ok`; `missing` (not there: the next apply or a step on this page puts it there); `off` (turned
   off by a value, or a tool not installed); `stale` (there but wrong: other lines, damaged marks, a wrong value,
-  more than 300 ms added to a shell's start). Exit 1 on a `missing` or `stale` row.
+  more than 300 ms added to a shell's start, 800 ms on Windows). Exit 1 on a `missing` or `stale` row.
 - **Shell start** is the median of five interactive starts with the kit, less five with `KIT_OFF=1`
   (`bash -i -c exit`; `pwsh -NoExit -Command exit`, whose baseline also imports PSReadLine, which every interactive
   pwsh loads anyway): [shell.md](shell.md) "Start time".

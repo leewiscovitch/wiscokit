@@ -68,6 +68,14 @@ Describe 'kitx doctor' {
     }
 }
 
+Describe 'the start budget' {
+    It 'is 300 ms, and 800 ms on Windows' {
+        Import-Module (Join-Path $script:root 'tools/kitx/Doctor.psm1') -Force
+        Get-KitStartBudget -Windows $false | Should -Be 300
+        Get-KitStartBudget -Windows $true | Should -Be 800
+    }
+}
+
 Describe 'kitx status' {
     It 'says nothing is to do after an apply' {
         $r = Kitx 'status'
