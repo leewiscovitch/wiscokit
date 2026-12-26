@@ -32,7 +32,8 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI (Task 8) |
 | `sign` | `false`, `true` | PowerShell files loaded from the signed copies (Task 9); default `false` |
 | `skip` | a list of `ssh`, `git`, `bash`, `powershell`, `starship`, `packages` | parts a site keeps itself: the kit writes nothing of them; default empty |
-| `terminal_font`, `scheme` | text | the font and colour scheme of both terminals (Task 5); default `Cascadia Mono`, `Campbell` until Task 5 picks |
+| `terminal_font` | a font family's name | the font of both terminals ([terminal.md](terminal.md)); default `JetBrainsMono Nerd Font Mono` |
+| `scheme` | `Campbell`, `One Half Dark`, `VSCode Dark Modern` | the colour scheme of both terminals; default `Campbell`; another name stops the apply |
 
 **Profiles** (`home/.chezmoidata/profiles.json`, the only place they are defined):
 
@@ -72,6 +73,9 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | `~/.ssh/config` | marked block at the top: `Include config.d/*.conf`; the file becomes mode 0600 | `skip` has `ssh` |
 | pwsh's profile (`$PROFILE.CurrentUserAllHosts`) | marked block at the end: one line loading `kit.ps1` | `skip` has `powershell`; no `pwsh` yet |
 | Windows PowerShell 5.1's profile | marked block: two comment lines saying the kit is for pwsh | as above; only on Windows |
+| `~/.config/wezterm/wezterm.lua`, `keys.lua` | whole files (WezTerm, [terminal.md](terminal.md)) | `desktop = false` |
+| `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` | whole file: one profile "PowerShell (kit)" and one scheme | not Windows; `desktop = false` |
+| Windows Terminal's `settings.json` | never by the apply: `kitx wt-actions` adds one action and its key, a backup beside it ([terminal.md](terminal.md)) | until run by hand |
 | the Linux tools (apt packages, `~/.local/bin`, `~/.local/share/fonts/wiscokit/`, stamps in `~/.local/share/wiscokit/pkg/`) | installed by the script `run_onchange_after_packages.sh.tmpl` (sudo asks once): [packages.md](packages.md) | Windows (there `winget configure`, by hand); `skip` has `packages`; not amd64 |
 
 **The marks** are the lines `# BEGIN wiscokit` and `# END wiscokit`. Only what is between them is ever replaced; every
@@ -108,7 +112,7 @@ which returns at once. `kit.ps1` returns at once with those, and for `pwsh -Comm
 | `~/.ssh/config.d/*.conf` | the `Include` line at the top of `~/.ssh/config` | a site's hosts and jump hosts |
 | `~/.config/wiscokit/site.d/*.ps1` | `kit.ps1`, last, in name order | a site's functions, history or hint hooks |
 | `~/.config/wiscokit/site.d/*.sh` | `kit.bash`, last, in name order | the same for bash |
-| `~/.config/wezterm/site.lua` | `wezterm.lua` (Task 5) | launch-menu entries, SSH domains |
+| `~/.config/wezterm/site.lua` | `wezterm.lua`, last ([terminal.md](terminal.md)) | a function taking the config, or a table of launch-menu entries |
 | `~/.config/wiscokit/private-patterns` | `kitx scan` | words never to commit, one regular expression a line |
 
 `Include` paths are relative to `~/.ssh`. A file there is read where the `Include` stands (at the top), so its
