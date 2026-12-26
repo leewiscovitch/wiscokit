@@ -13,8 +13,11 @@ BeforeAll {
     $script:defaults = (Get-Content -Raw (Join-Path $script:root 'home/.chezmoidata/profiles.json') | ConvertFrom-Json).kit_defaults
 
     function script:Config([string[]]$Add = @(), [string[]]$Drop = @()) {
-        # homelab's data (desktop on), lines dropped by key or added under [data.kit].
-        $lines = Get-Content (Join-Path $PSScriptRoot 'fixtures/data/homelab.toml')
+        # homelab's data (desktop on), lines dropped by key or added under [data.kit]. The profiles' script is
+        # skipped too: it asks each PowerShell for $PROFILE, which a throwaway home on Windows has none of
+        # (Shell.Tests covers it).
+        $lines = Get-Content (Join-Path $PSScriptRoot 'fixtures/data/homelab.toml') |
+            ForEach-Object { if ($_ -match '^\s*skip\s*=') { '    skip = ["packages", "powershell"]' } else { $_ } }
         $lines = $lines | Where-Object { $l = $_; -not ($Drop | Where-Object { $l -match "^\s*$_\s*=" }) }
         $out = foreach ($l in $lines) { $l; if ($l -eq '[data.kit]') { $Add } }
         $f = Join-Path $script:tmp "$([guid]::NewGuid()).toml"

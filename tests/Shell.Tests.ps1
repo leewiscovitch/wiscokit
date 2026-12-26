@@ -98,6 +98,9 @@ Describe 'the shell, every tool there' -Skip:(-not $script:linux) {
         $o = Pwsh $script:h $script:bin '$o = Get-PSReadLineOption; "$($o.PredictionViewStyle) $($o.PredictionSource) $($o.EditMode) $($o.HistoryNoDuplicates)"'
         $o | Should -Be 'ListView HistoryAndPlugin Windows True'
     }
+    It 'pwsh: Alt+Enter adds a line (Windows Terminal''s Shift+Enter of the kit)' {
+        Pwsh $script:h $script:bin ($script:handler -f 'Alt+Enter') | Should -Be 'AddLine'
+    }
     It 'pwsh: Ctrl+Space completes in a menu, F2 switches the view' {
         Pwsh $script:h $script:bin (($script:handler -f 'Ctrl+Spacebar') + '; ' + ($script:handler -f 'F2')) | Should -Be "MenuComplete`nSwitchPredictionView"
     }
@@ -200,6 +203,16 @@ Describe 'the init code kept in ~/.cache/wiscokit' -Skip:(-not $script:linux) {
         $bin2 = NewBin -Override @{ zoxide = $new }
         Pwsh $h $bin2 'z' | Should -Be 'new'
         Get-Content -Raw $f | Should -Match '"new"'
+    }
+    It 'is made again when kit.ps1 changes (another way of making it)' {
+        $h = NewHome 'off'; $bin = NewBin
+        $f = Join-Path $h '.cache/wiscokit/zoxide-init.ps1'
+        Pwsh $h $bin '$null' | Should -BeNullOrEmpty
+        $key = Get-Content $f -TotalCount 1
+        $kit = Join-Path $h '.local/share/wiscokit/ps/kit.ps1'
+        (Get-Item $kit).LastWriteTimeUtc = (Get-Item $kit).LastWriteTimeUtc.AddMinutes(1)
+        Pwsh $h $bin '$null' | Should -BeNullOrEmpty
+        Get-Content $f -TotalCount 1 | Should -Not -Be $key
     }
     It 'a cache folder that can''t be written: the shell starts all the same' {
         $h = NewHome 'off'; $bin = NewBin

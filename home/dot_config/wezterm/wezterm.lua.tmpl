@@ -30,6 +30,9 @@ config.window_padding = { left = 4, right = 4, top = 2, bottom = 2 }
 config.check_for_updates = false
 {{- if eq .chezmoi.os "windows" }}
 config.default_prog = { 'pwsh.exe', '-NoLogo' }
+-- Drawn through Direct3D: WezTerm's OpenGL needs a driver of OpenGL 3.3, which a VM's or a remote desktop's display
+-- hasn't (the window then never opens).
+config.front_end = 'WebGpu'
 {{- end }}
 
 local keys = require 'keys'

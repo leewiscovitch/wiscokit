@@ -36,10 +36,12 @@ $kitTool = {
     param([string]$Name)
     foreach ($d in $kitPathDirs) { foreach ($e in $kitExts) { $f = [IO.Path]::Combine($d, "$Name$e"); if ([IO.File]::Exists($f)) { return $f } } }
 }
+# this file's own time: a new kit.ps1 (another way of making the kept code) makes the kept files again
+$kitSelf = [IO.File]::GetLastWriteTimeUtc($PSCommandPath).Ticks
 $kitInit = {
     # The path of a file holding the tool's init code, made once and kept in ~/.cache/wiscokit/ while the tool's
-    # file (its size and time: a new version is a new file), the arguments and the file $Also (a config the code
-    # depends on) are the same; nothing without the tool. $Rewrite gets the code and the tool's path and gives back
+    # file (its size and time: a new version is a new file), the arguments, this kit.ps1 and the file $Also (a config
+    # the code depends on) are the same; nothing without the tool. $Rewrite gets the code and the tool's path and gives back
     # the code to keep. The caller dot-sources the file, so the code's functions land where an Invoke-Expression
     # would have put them.
     param([string]$Name, [string[]]$Arguments, [string]$Also, [scriptblock]$Rewrite)
@@ -47,7 +49,7 @@ $kitInit = {
     if (-not $exe) { return }
     $fi = [IO.FileInfo]::new($exe)
     if ($fi.LinkTarget) { $fi = $fi.ResolveLinkTarget($true) }
-    $key = "# key: $exe|$($fi.Length)|$($fi.LastWriteTimeUtc.Ticks)|$($Arguments -join ' ')"
+    $key = "# key: $exe|$($fi.Length)|$($fi.LastWriteTimeUtc.Ticks)|$($Arguments -join ' ')|$kitSelf"
     if ($Also) { $key += "|$Also|$(if ([IO.File]::Exists($Also)) { [IO.File]::GetLastWriteTimeUtc($Also).Ticks })" }
     $file = [IO.Path]::Combine($kitCache, "$Name-init.ps1")
     if ([IO.File]::Exists($file)) {
@@ -98,6 +100,9 @@ if ($kitReadLine) {
     } catch { $null = $_ }
     try { Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle $kitView -ErrorAction Stop -WarningAction Ignore } catch { $null = $_ }
     Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete
+    # Windows Terminal's Shift+Enter of `kitx wt-actions` sends Esc+Enter (a new line in Claude Code), which
+    # PSReadLine reads as Alt+Enter: a new line here too, as Shift+Enter is without the action.
+    Set-PSReadLineKeyHandler -Chord 'Alt+Enter' -Function AddLine
 {{- if eq $kit.atuin "off" }}
     Set-PSReadLineKeyHandler -Chord 'Ctrl+r' -Function ReverseSearchHistory
 {{- end }}
@@ -165,4 +170,4 @@ if ([IO.Directory]::Exists($kitSite)) {
         try { . $kitFile } catch { [Console]::Error.WriteLine("wiscokit: load site.d/$([IO.Path]::GetFileName($kitFile)): $($_.Exception.Message)") }
     }
 }
-& $kitDone kitDir kitCache kitStarshipConfig kitPathDirs kitExts kitTool kitInit kitDrop kitReadLine kitView kitW kitH kitSite kitFiles kitFile kitFzfHistory kitDone
+& $kitDone kitDir kitCache kitSelf kitStarshipConfig kitPathDirs kitExts kitTool kitInit kitDrop kitReadLine kitView kitW kitH kitSite kitFiles kitFile kitFzfHistory kitDone
