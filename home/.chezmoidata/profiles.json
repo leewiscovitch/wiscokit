@@ -5,7 +5,7 @@
     "homelab": {}
   },
   "kit_asked": ["git_name", "git_email", "atuin", "desktop", "secrets"],
-  "kit_defaults": { "sign": false, "skip": [], "terminal_font": "Cascadia Mono", "scheme": "Campbell" },
+  "kit_defaults": { "sign": false, "skip": [], "terminal_font": "JetBrainsMono Nerd Font Mono", "scheme": "Campbell" },
   "kit_choices": {
     "atuin": ["off", "init", "site"],
     "secrets": ["off", "bitwarden"],

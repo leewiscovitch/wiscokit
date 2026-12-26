@@ -27,6 +27,27 @@ jobs:
             Invoke-WebRequest "https://github.com/twpayne/chezmoi/releases/download/v$v/chezmoi_${v}_linux_amd64.deb" -OutFile $deb
             sudo dpkg -i $deb
           }
+      - name: WezTerm (pinned, unpacked only), so the tests load the kit's config in it
+        shell: pwsh
+        env:
+          WEZTERM_TAG: '20240203-110809-5046fc22'
+          WEZTERM_DEB_SHA256: '86358dab5794a4fb63f7c91dd68d4fdc3da58faad648a58fc77d2bd51c7b0686'
+          WEZTERM_ZIP_SHA256: '57e5d03b585303d81e8b8e96d1230362852eb39aca92b3b29c7a42cfb82f9ac4'
+        run: |
+          $t = $env:WEZTERM_TAG; $base = "https://github.com/wezterm/wezterm/releases/download/$t"
+          $d = Join-Path $env:RUNNER_TEMP 'wezterm'; New-Item -ItemType Directory $d | Out-Null
+          if ($IsWindows) {
+            $f = Join-Path $d 'wezterm.zip'; Invoke-WebRequest "$base/WezTerm-windows-$t.zip" -OutFile $f
+            if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $env:WEZTERM_ZIP_SHA256) { throw 'wezterm.zip: wrong SHA-256' }
+            Expand-Archive $f -DestinationPath $d
+            "KIT_WEZTERM=$d\WezTerm-windows-$t\wezterm.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          } else {
+            $f = Join-Path $d 'wezterm.deb'; Invoke-WebRequest "$base/wezterm-$t.Ubuntu22.04.deb" -OutFile $f
+            if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $env:WEZTERM_DEB_SHA256) { throw 'wezterm.deb: wrong SHA-256' }
+            dpkg-deb -x $f "$d/root"
+            sudo apt-get install -y -q libxcb-image0 libxcb-util1 libxkbcommon-x11-0 libxcb-xkb1
+            "KIT_WEZTERM=$d/root/usr/bin/wezterm" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          }
       - name: Install Pester and PSScriptAnalyzer
         shell: pwsh
         run: |

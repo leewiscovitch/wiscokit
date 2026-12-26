@@ -7,6 +7,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Scan.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Doctor.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
@@ -14,6 +15,7 @@ usage: kitx <command> [args]
   doctor [--json]      what the kit relies on, a row each (exit 1 when one is missing or stale)
   status               what changed since the last apply, and who changed it
   pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
+  wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -107,11 +109,30 @@ function Invoke-PkgCommand {
     exit $rc
 }
 
+function Invoke-WtActionsCommand([string[]]$Argv) {
+    $dry = $false; $remove = $false; $path = $null
+    for ($i = 0; $i -lt $Argv.Count; $i++) {
+        switch ($Argv[$i]) {
+            '--help' { 'usage: kitx wt-actions [--dry] [--remove] [--path <settings.json>]'; exit 0 }
+            '--dry' { $dry = $true }
+            '--remove' { $remove = $true }
+            '--path' {
+                if ($i + 1 -ge $Argv.Count) { Stop-Kit 'run wt-actions' '--path needs a file' 2 }
+                $path = $Argv[++$i]
+            }
+            default { Stop-Kit 'run wt-actions' "no option '$($Argv[$i])'" 2 }
+        }
+    }
+    Invoke-KitWtAction -Path $path -Dry:$dry -Remove:$remove
+    exit 0
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
     'doctor' { Invoke-DoctorCommand $Rest }
     'status' { Invoke-StatusCommand $Rest }
     'pkg' { Invoke-PkgCommand $Rest }
+    'wt-actions' { Invoke-WtActionsCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }

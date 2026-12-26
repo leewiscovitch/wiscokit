@@ -150,4 +150,4 @@ function Test-KitBlock {
     [pscustomobject]@{ State = 'ok'; Detail = $Path }
 }
 
-Export-ModuleMember -Function Set-KitBlock, Get-KitBlock, Remove-KitBlock, Test-KitBlock
+Export-ModuleMember -Function Set-KitBlock, Get-KitBlock, Remove-KitBlock, Test-KitBlock, Read-KitText, Write-KitText

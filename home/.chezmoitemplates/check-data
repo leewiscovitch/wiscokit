@@ -42,6 +42,9 @@
 {{- range $k := list "terminal_font" "scheme" -}}
 {{-   if eq (get $out $k) "" }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be ''" $k) }}{{ end -}}
 {{- end -}}
+{{- if not (hasKey $.kit_schemes $out.scheme) -}}
+{{-   fail (printf "wiscokit: read [data.kit]: scheme can't be '%s' (the kit's: %s)" $out.scheme (keys $.kit_schemes | sortAlpha | join ", ")) -}}
+{{- end -}}
 {{- range $k := list "desktop" "sign" -}}
 {{-   if not (kindIs "bool" (get $out $k)) }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k (get $out $k)) }}{{ end -}}
 {{- end -}}
