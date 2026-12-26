@@ -27,3 +27,6 @@
 {{- if or (ne .chezmoi.os "linux") (has "packages" $kit.skip) }}
 .chezmoiscripts/packages.sh
 {{- end }}
+{{- if eq .chezmoi.os "windows" }}
+.local/bin/kitx
+{{- end }}

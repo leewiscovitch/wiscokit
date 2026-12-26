@@ -27,21 +27,24 @@ function Get-KitProfilePath([string]$Shell) {
     $p
 }
 
-function Measure-KitStart([string]$Exe, [string[]]$Arguments, [int]$Runs = 5) {
+function Measure-KitStart([string]$Exe, [string[]]$Arguments, [string[]]$OffArguments = $Arguments, [int]$Runs = 5) {
     # Milliseconds the kit adds to an interactive shell's start: the median with the kit, less the median with
-    # KIT_OFF set. CLAUDECODE and CI are taken away for the children (they turn the kit off too).
+    # KIT_OFF set (and $OffArguments: pwsh's baseline imports PSReadLine, which an interactive pwsh loads anyway
+    # and the kit's block only loads first). CLAUDECODE and CI are taken away for the children (they turn the kit
+    # off too). The child gets an empty stdin: over SSH it would wait on the session's.
     $saved = @{}
     foreach ($n in 'CLAUDECODE', 'CI', 'KIT_OFF') { $saved[$n] = [Environment]::GetEnvironmentVariable($n); [Environment]::SetEnvironmentVariable($n, $null) }
     try {
         $median = {
+            param([string[]]$A)
             $t = foreach ($i in 1..$Runs) {
-                $sw = [Diagnostics.Stopwatch]::StartNew(); & $Exe @Arguments *> $null; $sw.Stop(); $sw.Elapsed.TotalMilliseconds
+                $sw = [Diagnostics.Stopwatch]::StartNew(); $null | & $Exe @A *> $null; $sw.Stop(); $sw.Elapsed.TotalMilliseconds
             }
             ($t | Sort-Object)[[int][math]::Floor($Runs / 2)]
         }
-        $on = & $median
+        $on = & $median $Arguments
         [Environment]::SetEnvironmentVariable('KIT_OFF', '1')
-        $off = & $median
+        $off = & $median $OffArguments
         [int][math]::Max(0, [math]::Round($on - $off))
     } finally {
         foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
@@ -108,13 +111,14 @@ function Get-KitDoctorRow {
 
     $starts = @()
     if (-not $IsWindows -and ($d.skip -notcontains 'bash') -and (Get-Command bash -ErrorAction SilentlyContinue)) {
-        $starts += @{ Name = 'start bash'; Exe = 'bash'; Args = @('-i', '-c', 'exit') }
+        $starts += @{ Name = 'start bash'; Exe = 'bash'; Args = @('-i', '-c', 'exit'); OffArgs = @('-i', '-c', 'exit') }
     }
     if (($d.skip -notcontains 'powershell') -and (Get-Command pwsh -ErrorAction SilentlyContinue)) {
-        $starts += @{ Name = 'start pwsh'; Exe = 'pwsh'; Args = @('-NoLogo', '-NoExit', '-Command', 'exit') }
+        $starts += @{ Name = 'start pwsh'; Exe = 'pwsh'; Args = @('-NoLogo', '-NoExit', '-Command', 'exit')
+            OffArgs = @('-NoLogo', '-NoExit', '-Command', 'Import-Module PSReadLine; exit') }
     }
     foreach ($s in $starts) {
-        $ms = Measure-KitStart $s.Exe $s.Args
+        $ms = Measure-KitStart -Exe $s.Exe -Arguments $s.Args -OffArguments $s.OffArgs
         $state = if ($ms -le $BudgetMs) { 'ok' } else { 'stale' }
         $rows.Add((ConvertTo-KitRow $s.Name $state "$ms ms added by the kit (budget $BudgetMs ms)"))
     }

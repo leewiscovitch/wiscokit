@@ -1,0 +1,30 @@
+# wiscokit's Starship prompt (from home/dot_config/starship.toml): one line, the folder, git, how long the last
+# command took, then the prompt sign. A site that keeps its own: skip = ["starship"].
+"$schema" = "https://starship.rs/config-schema.json"
+add_newline = false
+command_timeout = 300
+scan_timeout = 20
+format = "$username$hostname$directory$git_branch$git_state$git_status$python$cmd_duration$status$character"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+
+[git_status]
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+
+[cmd_duration]
+min_time = 2000
+
+[status]
+disabled = false
+format = "[$status]($style) "
+
+[username]
+show_always = false
+
+[hostname]
+ssh_only = true
+format = "[$hostname]($style):"

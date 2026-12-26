@@ -5,7 +5,7 @@
     ],
     "ssh": ["Include config.d/*.conf"],
     "pwsh": [
-      "if (Test-Path \"$HOME/.local/share/wiscokit/ps/kit.ps1\") { . \"$HOME/.local/share/wiscokit/ps/kit.ps1\" }"
+      "if ([IO.File]::Exists(\"$HOME/.local/share/wiscokit/ps/kit.ps1\")) { . \"$HOME/.local/share/wiscokit/ps/kit.ps1\" }"
     ],
     "powershell": [
       "# wiscokit is for PowerShell 7 (pwsh): this profile is Windows PowerShell 5.1's, where the kit adds nothing.",

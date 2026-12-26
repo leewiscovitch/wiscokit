@@ -27,7 +27,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 |---|---|---|
 | `profile` | `default`, `work`, `homelab`, or a name of one's own (lowercase letters, digits, `-`, `_`) | only which of the keys below are asked and which are fixed |
 | `git_name`, `git_email` | text, may be empty | the `[user]` of `~/.config/git/config`; both empty: no `[user]` (your `~/.gitconfig` gives it) |
-| `atuin` | `off`, `init`, `site` | `init`: the kit's shell block starts atuin. `site`: a site's own block does, and the kit binds none of the history keys. `off`: no atuin (the shell's keys come in Task 4) |
+| `atuin` | `off`, `init`, `site` | `init`: the kit's shell block starts atuin. `site`: a site's own block does, and the kit binds none of the history keys. `off`: no atuin; Ctrl+R is the shell's own search (pwsh) or fzf's (bash) ([shell.md](shell.md)) |
 | `desktop` | `true`, `false` | `false`: a headless host: no terminal, editor or font files (not asked on Windows: `true`) |
 | `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI (Task 8) |
 | `sign` | `false`, `true` | PowerShell files loaded from the signed copies (Task 9); default `false` |
@@ -64,8 +64,10 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | File | How | Not written when |
 |---|---|---|
 | `~/.config/git/config` | whole file; your `~/.gitconfig` is read after it and wins | `skip` has `git` |
-| `~/.local/share/wiscokit/sh/kit.bash` | whole file (the bash part; for now only its guard) | Windows; `skip` has `bash` |
-| `~/.local/share/wiscokit/ps/kit.ps1` | whole file (the PowerShell part; for now only its guard) | `skip` has `powershell` |
+| `~/.local/share/wiscokit/ps/kit.ps1`, `fzf.ps1` | whole files (the PowerShell part, [shell.md](shell.md)) | `skip` has `powershell` |
+| `~/.local/share/wiscokit/sh/kit.bash` | whole file (the bash part, [shell.md](shell.md)) | Windows; `skip` has `bash` |
+| `~/.config/starship.toml` | whole file (the prompt) | `skip` has `starship` |
+| `~/.local/bin/kitx` | whole file (runs `tools/kitx.ps1` of the clone) | Windows (there `kitx` is a function of `kit.ps1`) |
 | `~/.bashrc` | marked block at the end: one line loading `kit.bash`, only in an interactive shell | Windows; `skip` has `bash` |
 | `~/.ssh/config` | marked block at the top: `Include config.d/*.conf`; the file becomes mode 0600 | `skip` has `ssh` |
 | pwsh's profile (`$PROFILE.CurrentUserAllHosts`) | marked block at the end: one line loading `kit.ps1` | `skip` has `powershell`; no `pwsh` yet |
@@ -104,8 +106,8 @@ which returns at once. `kit.ps1` returns at once with those, and for `pwsh -Comm
 | Place | Read by | For |
 |---|---|---|
 | `~/.ssh/config.d/*.conf` | the `Include` line at the top of `~/.ssh/config` | a site's hosts and jump hosts |
-| `~/.config/wiscokit/site.d/*.ps1` | `kit.ps1` (Task 4) | a site's functions, history or hint hooks |
-| `~/.config/wiscokit/site.d/*.sh` | `kit.bash` (Task 4) | the same for bash |
+| `~/.config/wiscokit/site.d/*.ps1` | `kit.ps1`, last, in name order | a site's functions, history or hint hooks |
+| `~/.config/wiscokit/site.d/*.sh` | `kit.bash`, last, in name order | the same for bash |
 | `~/.config/wezterm/site.lua` | `wezterm.lua` (Task 5) | launch-menu entries, SSH domains |
 | `~/.config/wiscokit/private-patterns` | `kitx scan` | words never to commit, one regular expression a line |
 
@@ -160,7 +162,8 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
   off by a value, or a tool not installed); `stale` (there but wrong: other lines, damaged marks, a wrong value,
   more than 300 ms added to a shell's start). Exit 1 on a `missing` or `stale` row.
 - **Shell start** is the median of five interactive starts with the kit, less five with `KIT_OFF=1`
-  (`bash -i -c exit`, `pwsh -NoExit -Command exit`).
+  (`bash -i -c exit`; `pwsh -NoExit -Command exit`, whose baseline also imports PSReadLine, which every interactive
+  pwsh loads anyway): [shell.md](shell.md) "Start time".
 - `status` says, for each file that differs, whether it was changed here since the kit last wrote it and what the
   next apply does; `chezmoi diff` shows the text.
 
@@ -177,7 +180,9 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
    ```
 
 2. Remove the kit's whole files: `~/.config/git/config` (keep it if you like its aliases),
-   `~/.local/share/wiscokit/` and `~/.config/wiscokit/` (keep `site.d` and `private-patterns` if they are a site's).
+   `~/.config/starship.toml`, `~/.local/bin/kitx` (Linux), `~/.local/share/wiscokit/`, `~/.cache/wiscokit/` (the
+   tools' init code kept by `kit.ps1`) and `~/.config/wiscokit/` (keep `site.d` and `private-patterns` if they are
+   a site's).
 3. `chezmoi purge` removes chezmoi's own config, its state and the source folder, asking `yes/no/all/quit` before
    each: the source folder is the kit's clone (`sourceDir`), so answer `no` there to keep it.
 4. Check: `grep -n wiscokit ~/.bashrc ~/.ssh/config` prints nothing.
