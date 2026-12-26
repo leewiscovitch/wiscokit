@@ -1,0 +1,16 @@
+{{- /* The kit's clone gets its commit hook (the values scan, .githooks/pre-commit) on the first apply, so a machine
+       set up by the two commands of README.md commits through the scan without a step more. After the packages
+       script (the name sorts after it), so pwsh is there on a new Linux machine. Empty (not run) with no pwsh or
+       no git yet. A clone the user can't write (a site's) is said on stderr and left: the apply goes on. */ -}}
+{{- if and (lookPath "pwsh") (lookPath "git") -}}
+# wiscokit: the clone's commit hook (from home/.chezmoiscripts/run_onchange_after_repo-hooks.ps1.tmpl)
+$tree = '{{ .chezmoi.workingTree | replace "'" "''" }}'
+if (-not (Test-Path -LiteralPath (Join-Path $tree '.git'))) { exit 0 }
+if ((& git -C $tree config --get core.hooksPath 2>$null) -eq '.githooks') { exit 0 }
+& git -C $tree config core.hooksPath .githooks 2>$null
+if ($LASTEXITCODE -ne 0) {
+    [Console]::Error.WriteLine("wiscokit: turn the commit hook on: can't write $tree's git config (run there: git config core.hooksPath .githooks)")
+    exit 0
+}
+"wiscokit: the commit hook is on in $tree (core.hooksPath .githooks)"
+{{- end }}

@@ -235,3 +235,22 @@ Describe 'non-interactive shells are untouched' -Skip:(-not $IsLinux) {
         Shell $script:with $cmd @('CLAUDECODE=1') | Should -BeExactly (Shell $script:without $cmd @('CLAUDECODE=1'))
     }
 }
+
+Describe 'the commit hook of the kit''s clone' -Skip:(-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    BeforeAll {
+        # A clone of this checkout as chezmoi's source, so the script's working tree is a throwaway one.
+        $script:clone = Join-Path $script:tmp 'clone'
+        & git clone --quiet --no-hardlinks $script:root $script:clone 2>&1 | Out-Null
+        & git -C $script:clone config --unset core.hooksPath 2>$null
+        $t = Join-Path $script:root 'home/.chezmoiscripts/run_onchange_after_repo-hooks.ps1.tmpl'
+        $script:hookScript = Join-Path $script:tmp 'repo-hooks.ps1'
+        $c = Config 'default'
+        $out = & $script:cz --source $script:clone --config $c execute-template --no-tty --file $t 2>&1
+        Set-Content -LiteralPath $script:hookScript -Value $out
+    }
+    It 'the first run turns it on and says so, the second says nothing' {
+        (& pwsh -NoLogo -NoProfile -File $script:hookScript) | Should -Match 'the commit hook is on'
+        & git -C $script:clone config --get core.hooksPath | Should -Be '.githooks'
+        (& pwsh -NoLogo -NoProfile -File $script:hookScript) | Should -BeNullOrEmpty
+    }
+}
