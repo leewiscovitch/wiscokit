@@ -81,10 +81,10 @@ Describe 'kitx status' {
         $r = Kitx 'status'
         $r.Code | Should -Be 0
         if ($IsWindows) {
-            # the apply above left out the profile script (it edits the real profile on Windows): only it, and the
-            # profiles it writes, are to do
+            # the apply above left out the scripts (the profile script edits the real profile on Windows): only the
+            # profile and VS Code scripts, and the profiles the first writes, are to do
             $r.Out -split "`n" | Where-Object {
-                $_ -notmatch '^\.chezmoiscripts/profile\.ps1: the next apply runs this script$' -and
+                $_ -notmatch '^\.chezmoiscripts/(profile|vscode)\.ps1: the next apply runs this script$' -and
                 $_ -notmatch 'chezmoi apply puts it back' } | Should -BeNullOrEmpty
         } else { $r.Out | Should -Match 'nothing to do' }
     }
