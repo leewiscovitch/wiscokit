@@ -98,6 +98,9 @@ For each tool, `pkg-linux.sh`:
 - **apt:** `ok` when the package is installed, or `ok: not the kit's (<path>)` when one of its commands is on the
   PATH from elsewhere (a site's install is left alone). The missing ones in one `sudo apt-get update` and one
   `sudo apt-get install -y --no-install-recommends ...`: sudo asks for the password once.
+  apt waits up to 10 minutes for another apt to finish (`-o DPkg::Lock::Timeout=600`; `KIT_APT_LOCK_WAIT` in
+  seconds): a machine just booted runs its own updates first (seen on a fresh Ubuntu 26.04 cloud image: cloud-init's
+  upgrade held the lock, and without the wait every apt tool failed with "Unable to acquire the dpkg frontend lock").
 - **a pin:** download with curl (no `curl` on the machine: it joins the apt install above), check the SHA-256
   against the pin (a mismatch installs nothing), then
   `into: bin` the program into `~/.local/bin`, `into: deb` `sudo apt-get install ./<file>.deb`, `into: fonts`

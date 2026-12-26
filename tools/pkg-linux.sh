@@ -12,11 +12,14 @@
 # A tool that is on the PATH and was not put there by the kit (a site's own install) is left alone: "ok: not the
 # kit's". The kit's own releases carry a stamp (the sha256 installed) in ~/.local/share/wiscokit/pkg/, so a moved
 # pin installs again.
+# apt waits up to KIT_APT_LOCK_WAIT seconds (default 600) for another apt to let go of its lock: a machine just
+# booted runs its own updates (unattended-upgrades) for minutes, and the first apply meets them.
 # KIT_SUDO (default "sudo") and KIT_PKG_STATE (default ~/.local/share/wiscokit/pkg) are for the tests.
 set -u
 dry=${KIT_PKG_DRY:-}
 sudo_=${KIT_SUDO-sudo}
 state=${KIT_PKG_STATE:-$HOME/.local/share/wiscokit/pkg}
+lock_wait=${KIT_APT_LOCK_WAIT:-600}
 bindir=$HOME/.local/bin
 fontdir=$HOME/.local/share/fonts/wiscokit
 failed=0
@@ -78,8 +81,8 @@ if [ -n "$apt_pkgs" ]; then
     else
         log=$tmp/apt.log
         # shellcheck disable=SC2086
-        if $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get update -q >"$log" 2>&1 &&
-           $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $apt_pkgs >>"$log" 2>&1; then
+        if $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$lock_wait" update -q >"$log" 2>&1 &&
+           $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$lock_wait" install -y -q --no-install-recommends $apt_pkgs >>"$log" 2>&1; then
             for n in $apt_names; do say "$n: installed"; done
         else
             cause=$(grep -E '^(E|W): ' "$log" | tail -1)
@@ -148,7 +151,7 @@ for line in $rel_lines; do
             mkdir -p "$bindir" && install -m 0755 "$src" "$bindir/${bin##*/}" || { couldnt "$name" "copy to $bindir"; continue; } ;;
         deb)
             log=$tmp/$name.log
-            if ! $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$file" >"$log" 2>&1; then
+            if ! $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$lock_wait" install -y -q "$file" >"$log" 2>&1; then
                 couldnt "$name" "apt-get: $(grep -E '^(E|W): ' "$log" | tail -1)"; continue
             fi ;;
         fonts)
