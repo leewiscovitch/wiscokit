@@ -95,7 +95,7 @@ if ($kitReadLine) {
     # console at all (output redirected): nothing is drawn there either way.
     $kitView = 'ListView'
     try {
-        $kitW = $Host.UI.RawUI.WindowWidth; $kitH = $Host.UI.RawUI.WindowHeight
+        $kitW = [Console]::WindowWidth; $kitH = [Console]::WindowHeight   # the console's own size, as PSReadLine reads it
         if (($kitW -gt 0 -and $kitW -lt 50) -or ($kitH -gt 0 -and $kitH -lt 5)) { $kitView = 'InlineView' }
     } catch { $null = $_ }
     try { Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle $kitView -ErrorAction Stop -WarningAction Ignore } catch { $null = $_ }
@@ -105,7 +105,7 @@ if ($kitReadLine) {
     $global:__kitViewClass = $kitView
     function global:__kitViewFollow([int]$W = -1, [int]$H = -1) {
         try {
-            if ($W -lt 0) { $W = $Host.UI.RawUI.WindowWidth; $H = $Host.UI.RawUI.WindowHeight }
+            if ($W -lt 0) { $W = [Console]::WindowWidth; $H = [Console]::WindowHeight }
             if ($W -le 0 -or $H -le 0) { return }
             $v = if ($W -lt 50 -or $H -lt 5) { 'InlineView' } else { 'ListView' }
             if ($v -ne $global:__kitViewClass) {

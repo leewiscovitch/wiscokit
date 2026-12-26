@@ -98,6 +98,16 @@ Describe 'the shell, every tool there' -Skip:(-not $script:linux) {
         $o = Pwsh $script:h $script:bin '$o = Get-PSReadLineOption; "$($o.PredictionViewStyle) $($o.PredictionSource) $($o.EditMode) $($o.HistoryNoDuplicates)"'
         $o | Should -Be 'ListView HistoryAndPlugin Windows True'
     }
+    It 'pwsh: a terminal under 50 columns starts inline, a wide one with the list (the console''s own size)' {
+        $views = foreach ($cols in 40, 120) {
+            $cmd = '"VIEW=" + (Get-PSReadLineOption).PredictionViewStyle; exit'
+            $inner = "stty cols $cols rows 30; env -i HOME=$script:h XDG_CONFIG_HOME=$script:h/.config PATH=$script:bin " +
+                "TERM=xterm-256color pwsh -NoLogo -NoExit -Command '" + $cmd + "'"
+            $out = & script -qec $inner /dev/null 2>&1
+            ((@($out) -join "`n") -replace "`e\[[0-9;?]*[A-Za-z]", '' | Select-String -Pattern 'VIEW=(\w+)' -AllMatches).Matches[-1].Groups[1].Value
+        }
+        $views | Should -Be @('InlineView', 'ListView')
+    }
     It 'pwsh: the view follows the window''s size at each prompt, F2''s choice kept until the size crosses 50 by 5' {
         $o = Pwsh $script:h $script:bin ('[bool](Get-Command Invoke-Starship-PreCommand -ErrorAction Ignore); ' +
             '__kitViewFollow 40 30; (Get-PSReadLineOption).PredictionViewStyle; ' +

@@ -67,7 +67,7 @@ eval "$(atuin init bash --disable-up-arrow)"  # if wanted; after Starship: its h
   command seen before shows the list under the line (`<-/N>` on the right), F2 switches it to one grey suggestion
   in the line and back.
 - **What goes wrong:** a warning about `ListView` and the window size: the window is under 50 by 5 characters (the
-  kit then starts inline, and switches at the next prompt when a pane or window becomes that small; with `starship`
+  kit reads the console's own size, `[Console]::WindowWidth`, as PSReadLine does; it then starts inline, and switches at the next prompt when a pane or window becomes that small; with `starship`
   in `skip` only at the start). A prompt without Starship's look: `starship` isn't on the PATH (`kitx doctor`).
 
 ## The init code kept in `~/.cache/wiscokit/`
