@@ -99,14 +99,11 @@ if ($kitReadLine) {
         if (($kitW -gt 0 -and $kitW -lt 50) -or ($kitH -gt 0 -and $kitH -lt 5)) { $kitView = 'InlineView' }
     } catch { $null = $_ }
     try { Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle $kitView -ErrorAction Stop -WarningAction Ignore } catch { $null = $_ }
-    Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete
-    # Windows Terminal's Shift+Enter of `kitx wt-actions` sends Esc+Enter (a new line in Claude Code), which
-    # PSReadLine reads as Alt+Enter: a new line here too, as Shift+Enter is without the action.
-    Set-PSReadLineKeyHandler -Chord 'Alt+Enter' -Function AddLine
 {{- if eq $kit.atuin "off" }}
     Set-PSReadLineKeyHandler -Chord 'Ctrl+r' -Function ReverseSearchHistory
 {{- end }}
-    # the key handlers generated from keys/psreadline.json (the cheat sheet), when there are some
+    # the key handlers generated from keys/psreadline.json (the cheat sheet: Ctrl+Space, and Alt+Enter, which
+    # Windows Terminal's Shift+Enter of `kitx wt-actions` arrives as), when there are some
     $kitFile = [IO.Path]::Combine($kitDir, 'keys.generated.ps1')
     if ([IO.File]::Exists($kitFile)) { . $kitFile }
 }

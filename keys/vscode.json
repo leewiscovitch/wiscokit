@@ -1,0 +1,355 @@
+{
+  "$schema": "./schema.json",
+  "v": 1,
+  "app": "vscode",
+  "name": "VS Code",
+  "match": {
+    "windows": {
+      "process": [
+        "Code.exe"
+      ]
+    },
+    "linux": {
+      "class": [
+        "Code"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "vscode.command-palette",
+      "keys": "Ctrl+Shift+P",
+      "does": "Open the command palette (every command by name)",
+      "group": "Finding",
+      "step": 1,
+      "default": "workbench.action.showCommands"
+    },
+    {
+      "id": "vscode.quick-open",
+      "keys": "Ctrl+P",
+      "does": "Open a file by a part of its name",
+      "group": "Finding",
+      "step": 1,
+      "default": "workbench.action.quickOpen"
+    },
+    {
+      "id": "vscode.symbol-in-file",
+      "keys": "Ctrl+Shift+O",
+      "does": "Go to a symbol in the file",
+      "group": "Finding",
+      "step": 1,
+      "default": "workbench.action.gotoSymbol"
+    },
+    {
+      "id": "vscode.search-files",
+      "keys": "Ctrl+Shift+F",
+      "does": "Search in every file",
+      "group": "Finding",
+      "step": 2,
+      "default": "workbench.action.findInFiles"
+    },
+    {
+      "id": "vscode.go-to-line",
+      "keys": "Ctrl+G",
+      "does": "Go to a line by its number",
+      "group": "Finding",
+      "step": 2,
+      "default": "workbench.action.gotoLine"
+    },
+    {
+      "id": "vscode.symbol-anywhere",
+      "keys": "Ctrl+T",
+      "does": "Go to a symbol in any file",
+      "group": "Finding",
+      "step": 4,
+      "default": "workbench.action.showAllSymbols"
+    },
+    {
+      "id": "vscode.open-recent",
+      "keys": "Ctrl+R",
+      "does": "Open a recent folder",
+      "group": "Finding",
+      "step": 5,
+      "default": "workbench.action.openRecent"
+    },
+    {
+      "id": "vscode.side-bar",
+      "keys": "Ctrl+B",
+      "does": "Show or hide the side bar",
+      "group": "Layout",
+      "step": 1,
+      "default": "workbench.action.toggleSidebarVisibility"
+    },
+    {
+      "id": "vscode.explorer",
+      "keys": "Ctrl+Shift+E",
+      "does": "Show the files",
+      "group": "Layout",
+      "step": 2,
+      "default": "workbench.view.explorer"
+    },
+    {
+      "id": "vscode.source-control",
+      "keys": "Ctrl+Shift+G",
+      "does": "Show git's changes",
+      "group": "Layout",
+      "step": 4,
+      "default": "workbench.view.scm"
+    },
+    {
+      "id": "vscode.problems",
+      "keys": "Ctrl+Shift+M",
+      "does": "Show the problems",
+      "group": "Layout",
+      "step": 4,
+      "default": "workbench.actions.view.problems"
+    },
+    {
+      "id": "vscode.panel",
+      "keys": "Ctrl+J",
+      "does": "Show or hide the panel",
+      "group": "Layout",
+      "step": 4,
+      "default": "workbench.action.togglePanel"
+    },
+    {
+      "id": "vscode.zen",
+      "keys": "Ctrl+K Z",
+      "does": "Switch zen mode (the editor alone)",
+      "group": "Layout",
+      "step": 5,
+      "default": "workbench.action.toggleZenMode"
+    },
+    {
+      "id": "vscode.terminal",
+      "keys": "Ctrl+`",
+      "does": "Show or hide the terminal",
+      "group": "Terminal",
+      "step": 1,
+      "default": "workbench.action.terminal.toggleTerminal"
+    },
+    {
+      "id": "vscode.new-terminal",
+      "keys": "Ctrl+Shift+`",
+      "does": "Open a new terminal",
+      "group": "Terminal",
+      "step": 2,
+      "default": "workbench.action.terminal.new"
+    },
+    {
+      "id": "vscode.terminal-new-line",
+      "keys": "Shift+Enter",
+      "does": "Start a new line in Claude Code (sends Esc+Enter)",
+      "group": "Terminal",
+      "step": 2,
+      "bind": {
+        "command": "workbench.action.terminal.sendSequence",
+        "when": "terminalFocus",
+        "args": {
+          "text": "\u001b\r"
+        }
+      }
+    },
+    {
+      "id": "vscode.group-1",
+      "keys": "Ctrl+1",
+      "does": "Go to the first editor group",
+      "group": "Editors",
+      "step": 1,
+      "default": "workbench.action.focusFirstEditorGroup"
+    },
+    {
+      "id": "vscode.group-2",
+      "keys": "Ctrl+2",
+      "does": "Go to the second editor group",
+      "group": "Editors",
+      "step": 2,
+      "default": "workbench.action.focusSecondEditorGroup"
+    },
+    {
+      "id": "vscode.split",
+      "keys": "Ctrl+\\",
+      "does": "Split the editor",
+      "group": "Editors",
+      "step": 2,
+      "default": "workbench.action.splitEditor"
+    },
+    {
+      "id": "vscode.last-editor",
+      "keys": "Ctrl+Tab",
+      "does": "Switch to the last editor",
+      "group": "Editors",
+      "step": 2,
+      "default": "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup"
+    },
+    {
+      "id": "vscode.close-editor",
+      "keys": "Ctrl+W",
+      "does": "Close the editor",
+      "group": "Editors",
+      "step": 2,
+      "default": "workbench.action.closeActiveEditor"
+    },
+    {
+      "id": "vscode.reopen-editor",
+      "keys": "Ctrl+Shift+T",
+      "does": "Open the editor closed last",
+      "group": "Editors",
+      "step": 4,
+      "default": "workbench.action.reopenClosedEditor"
+    },
+    {
+      "id": "vscode.back",
+      "keys": {
+        "windows": "Alt+Left",
+        "linux": "Ctrl+Alt+-"
+      },
+      "does": "Go back to where the cursor was",
+      "group": "Editors",
+      "step": 4,
+      "default": "workbench.action.navigateBack"
+    },
+    {
+      "id": "vscode.forward",
+      "keys": {
+        "windows": "Alt+Right",
+        "linux": "Ctrl+Shift+-"
+      },
+      "does": "Go forward again",
+      "group": "Editors",
+      "step": 4,
+      "default": "workbench.action.navigateForward"
+    },
+    {
+      "id": "vscode.next-match",
+      "keys": "Ctrl+D",
+      "does": "Select the next match too (one cursor more)",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.addSelectionToNextFindMatch"
+    },
+    {
+      "id": "vscode.comment",
+      "keys": "Ctrl+/",
+      "does": "Comment or uncomment the lines",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.commentLine"
+    },
+    {
+      "id": "vscode.line-up",
+      "keys": "Alt+Up",
+      "does": "Move the line up",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.moveLinesUpAction"
+    },
+    {
+      "id": "vscode.line-down",
+      "keys": "Alt+Down",
+      "does": "Move the line down",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.moveLinesDownAction"
+    },
+    {
+      "id": "vscode.delete-line",
+      "keys": "Ctrl+Shift+K",
+      "does": "Delete the line",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.deleteLines"
+    },
+    {
+      "id": "vscode.format",
+      "keys": {
+        "windows": "Shift+Alt+F",
+        "linux": "Ctrl+Shift+I"
+      },
+      "does": "Format the file",
+      "group": "Editing",
+      "step": 3,
+      "default": "editor.action.formatDocument"
+    },
+    {
+      "id": "vscode.all-matches",
+      "keys": "Ctrl+Shift+L",
+      "does": "Select every match of the selection",
+      "group": "Editing",
+      "step": 4,
+      "default": "editor.action.selectHighlights"
+    },
+    {
+      "id": "vscode.select-line",
+      "keys": "Ctrl+L",
+      "does": "Select the line",
+      "group": "Editing",
+      "step": 4,
+      "default": "expandLineSelection"
+    },
+    {
+      "id": "vscode.definition",
+      "keys": "F12",
+      "does": "Go to the definition",
+      "group": "Code",
+      "step": 3,
+      "default": "editor.action.revealDefinition"
+    },
+    {
+      "id": "vscode.references",
+      "keys": "Shift+F12",
+      "does": "Show the references",
+      "group": "Code",
+      "step": 3,
+      "default": "editor.action.goToReferences"
+    },
+    {
+      "id": "vscode.rename",
+      "keys": "F2",
+      "does": "Rename the symbol everywhere",
+      "group": "Code",
+      "step": 3,
+      "default": "editor.action.rename"
+    },
+    {
+      "id": "vscode.quick-fix",
+      "keys": "Ctrl+.",
+      "does": "Show the fixes for the line",
+      "group": "Code",
+      "step": 3,
+      "default": "editor.action.quickFix"
+    },
+    {
+      "id": "vscode.next-problem",
+      "keys": "F8",
+      "does": "Go to the next problem",
+      "group": "Code",
+      "step": 5,
+      "default": "editor.action.marker.nextInFiles"
+    },
+    {
+      "id": "vscode.language",
+      "keys": "Ctrl+K M",
+      "does": "Change the file's language",
+      "group": "Code",
+      "step": 5,
+      "default": "workbench.action.editor.changeLanguageMode"
+    },
+    {
+      "id": "vscode.keyboard-shortcuts",
+      "keys": "Ctrl+K Ctrl+S",
+      "does": "Open the keyboard shortcuts",
+      "group": "Settings",
+      "step": 5,
+      "default": "workbench.action.openGlobalKeybindings"
+    },
+    {
+      "id": "vscode.settings",
+      "keys": "Ctrl+,",
+      "does": "Open the settings",
+      "group": "Settings",
+      "step": 5,
+      "default": "workbench.action.openSettings"
+    }
+  ]
+}

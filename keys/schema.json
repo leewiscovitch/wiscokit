@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leewiscovitch/wiscokit/keys/schema.json",
+  "title": "One app's keys for the kit's cheat sheet (docs/keyboard-first.md)",
+  "type": "object",
+  "required": ["v", "app", "name", "match", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "v": { "const": 1 },
+    "app": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "match": {
+      "description": "How a program tells this app is in front (read by v2 only): a process or window class, or a shell",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "windows": { "type": "object", "additionalProperties": false, "properties": { "process": { "type": "array", "items": { "type": "string" } } } },
+        "linux": { "type": "object", "additionalProperties": false, "properties": { "class": { "type": "array", "items": { "type": "string" } } } },
+        "shell": { "enum": ["powershell", "bash"] }
+      }
+    },
+    "leader": {
+      "description": "WezTerm only: the leader, the one place it is set",
+      "type": "object",
+      "required": ["keys", "timeout_ms"],
+      "additionalProperties": false,
+      "properties": { "keys": { "type": "string" }, "timeout_ms": { "type": "integer", "minimum": 100 } }
+    },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "chord": {
+      "description": "Modifiers and a key joined by +, a sequence by a space: Ctrl+Shift+P, Leader |, Ctrl+K Ctrl+S; a range of digits as the last key: Leader 1..9",
+      "type": "string",
+      "minLength": 1
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "keys", "does", "group", "step"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "<app>.<kebab>, unique, never reused", "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+        "keys": {
+          "oneOf": [
+            { "$ref": "#/$defs/chord" },
+            {
+              "type": "object",
+              "required": ["windows", "linux"],
+              "additionalProperties": false,
+              "properties": { "windows": { "$ref": "#/$defs/chord" }, "linux": { "$ref": "#/$defs/chord" } }
+            }
+          ]
+        },
+        "does": { "description": "What the key does, starting with a verb", "type": "string", "minLength": 1, "maxLength": 60 },
+        "group": { "type": "string", "minLength": 1 },
+        "step": { "description": "The order to learn them in: step 1 is at most six keys an app", "type": "integer", "minimum": 1, "maximum": 5 },
+        "default": {
+          "description": "No bind: what the app itself does on this key, as it names it (WezTerm's show-keys, VS Code's command, PSReadLine's function); the tests hold it to the app",
+          "type": "string",
+          "minLength": 1
+        },
+        "set": {
+          "description": "Neither: the kit sets this key elsewhere, named here (fzf.ps1: only where fzf is installed)",
+          "type": "string",
+          "minLength": 1
+        },
+        "bind": {
+          "description": "Present: the kit sets this key. WezTerm {action, args}, VS Code {command, when, args}, PSReadLine {function} or {script}",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": { "type": "string" },
+            "args": {},
+            "command": { "type": "string" },
+            "when": { "type": "string" },
+            "function": { "type": "string" },
+            "script": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

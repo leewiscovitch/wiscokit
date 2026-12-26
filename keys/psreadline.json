@@ -1,0 +1,287 @@
+{
+  "$schema": "./schema.json",
+  "v": 1,
+  "app": "psreadline",
+  "name": "PowerShell (PSReadLine)",
+  "match": {
+    "shell": "powershell"
+  },
+  "entries": [
+    {
+      "id": "psreadline.menu-complete",
+      "keys": "Ctrl+Space",
+      "does": "Pick a completion from a menu",
+      "group": "Completing",
+      "step": 1,
+      "bind": {
+        "function": "MenuComplete"
+      }
+    },
+    {
+      "id": "psreadline.complete-next",
+      "keys": "Tab",
+      "does": "Complete, then the next completion",
+      "group": "Completing",
+      "step": 2,
+      "default": "TabCompleteNext"
+    },
+    {
+      "id": "psreadline.complete-previous",
+      "keys": "Shift+Tab",
+      "does": "Go back to the previous completion",
+      "group": "Completing",
+      "step": 2,
+      "default": "TabCompletePrevious"
+    },
+    {
+      "id": "psreadline.search-history",
+      "keys": "Ctrl+R",
+      "does": "Search the history backwards (atuin's search with atuin on)",
+      "group": "History",
+      "step": 1,
+      "default": "ReverseSearchHistory"
+    },
+    {
+      "id": "psreadline.previous",
+      "keys": "Up",
+      "does": "Recall the previous command",
+      "group": "History",
+      "step": 2,
+      "default": "PreviousHistory"
+    },
+    {
+      "id": "psreadline.history-prefix",
+      "keys": "F8",
+      "does": "Find older commands that start with what is typed",
+      "group": "History",
+      "step": 3,
+      "default": "HistorySearchBackward"
+    },
+    {
+      "id": "psreadline.last-argument",
+      "keys": "Alt+.",
+      "does": "Insert the last argument of the previous command",
+      "group": "History",
+      "step": 3,
+      "default": "YankLastArg"
+    },
+    {
+      "id": "psreadline.fzf-history",
+      "keys": "Alt+R",
+      "does": "Put a history line picked in fzf in place of the line",
+      "group": "History",
+      "step": 4,
+      "set": "fzf.ps1, with atuin off"
+    },
+    {
+      "id": "psreadline.accept-suggestion",
+      "keys": "Right",
+      "does": "Accept the suggestion, at the line's end",
+      "group": "Suggestions",
+      "step": 1,
+      "default": "ForwardChar"
+    },
+    {
+      "id": "psreadline.switch-view",
+      "keys": "F2",
+      "does": "Switch the suggestions between a list and inline",
+      "group": "Suggestions",
+      "step": 2,
+      "default": "SwitchPredictionView"
+    },
+    {
+      "id": "psreadline.word-left",
+      "keys": "Ctrl+Left",
+      "does": "Move one word left",
+      "group": "Moving",
+      "step": 1,
+      "default": "BackwardWord"
+    },
+    {
+      "id": "psreadline.word-right",
+      "keys": "Ctrl+Right",
+      "does": "Move one word right",
+      "group": "Moving",
+      "step": 1,
+      "default": "NextWord"
+    },
+    {
+      "id": "psreadline.line-start",
+      "keys": "Home",
+      "does": "Go to the start of the line",
+      "group": "Moving",
+      "step": 2,
+      "default": "BeginningOfLine"
+    },
+    {
+      "id": "psreadline.line-end",
+      "keys": "End",
+      "does": "Go to the end of the line",
+      "group": "Moving",
+      "step": 2,
+      "default": "EndOfLine"
+    },
+    {
+      "id": "psreadline.brace",
+      "keys": "Ctrl+]",
+      "does": "Jump to the matching bracket",
+      "group": "Moving",
+      "step": 4,
+      "default": "GotoBrace"
+    },
+    {
+      "id": "psreadline.delete-word",
+      "keys": "Ctrl+Backspace",
+      "does": "Delete the word before the cursor",
+      "group": "Editing",
+      "step": 1,
+      "default": "BackwardKillWord"
+    },
+    {
+      "id": "psreadline.delete-word-after",
+      "keys": "Alt+D",
+      "does": "Delete the word after the cursor",
+      "group": "Editing",
+      "step": 3,
+      "default": "KillWord"
+    },
+    {
+      "id": "psreadline.new-line",
+      "keys": "Shift+Enter",
+      "does": "Start a new line in the same command",
+      "group": "Editing",
+      "step": 2,
+      "default": "AddLine"
+    },
+    {
+      "id": "psreadline.new-line-alt",
+      "keys": "Alt+Enter",
+      "does": "Start a new line (Windows Terminal's Shift+Enter is this)",
+      "group": "Editing",
+      "step": 2,
+      "bind": {
+        "function": "AddLine"
+      }
+    },
+    {
+      "id": "psreadline.revert",
+      "keys": "Esc",
+      "does": "Clear the whole line",
+      "group": "Editing",
+      "step": 3,
+      "default": "RevertLine"
+    },
+    {
+      "id": "psreadline.undo",
+      "keys": "Ctrl+Z",
+      "does": "Undo",
+      "group": "Editing",
+      "step": 3,
+      "default": "Undo"
+    },
+    {
+      "id": "psreadline.redo",
+      "keys": "Ctrl+Y",
+      "does": "Redo",
+      "group": "Editing",
+      "step": 3,
+      "default": "Redo"
+    },
+    {
+      "id": "psreadline.select-all",
+      "keys": "Ctrl+A",
+      "does": "Select the whole line",
+      "group": "Selecting",
+      "step": 3,
+      "default": "SelectAll"
+    },
+    {
+      "id": "psreadline.select-word-left",
+      "keys": "Ctrl+Shift+Left",
+      "does": "Select a word to the left",
+      "group": "Selecting",
+      "step": 4,
+      "default": "SelectBackwardWord"
+    },
+    {
+      "id": "psreadline.select-word-right",
+      "keys": "Ctrl+Shift+Right",
+      "does": "Select a word to the right",
+      "group": "Selecting",
+      "step": 4,
+      "default": "SelectNextWord"
+    },
+    {
+      "id": "psreadline.copy",
+      "keys": "Ctrl+C",
+      "does": "Copy the selection, or cancel the line",
+      "group": "Selecting",
+      "step": 3,
+      "default": "CopyOrCancelLine"
+    },
+    {
+      "id": "psreadline.paste",
+      "keys": "Ctrl+V",
+      "does": "Paste",
+      "group": "Selecting",
+      "step": 3,
+      "default": "Paste"
+    },
+    {
+      "id": "psreadline.fzf-file",
+      "keys": "Ctrl+T",
+      "does": "Put files picked in fzf at the cursor",
+      "group": "fzf",
+      "step": 4,
+      "set": "fzf.ps1"
+    },
+    {
+      "id": "psreadline.fzf-folder",
+      "keys": "Alt+C",
+      "does": "Go to a folder picked in fzf",
+      "group": "fzf",
+      "step": 4,
+      "set": "fzf.ps1"
+    },
+    {
+      "id": "psreadline.what-is-key",
+      "keys": "Alt+?",
+      "does": "Say what the next key does",
+      "group": "Help",
+      "step": 2,
+      "default": "WhatIsKey"
+    },
+    {
+      "id": "psreadline.all-keys",
+      "keys": "Ctrl+Alt+?",
+      "does": "List every key and what it does",
+      "group": "Help",
+      "step": 3,
+      "default": "ShowKeyBindings"
+    },
+    {
+      "id": "psreadline.command-help",
+      "keys": "F1",
+      "does": "Show the help of the command at the cursor",
+      "group": "Help",
+      "step": 4,
+      "default": "ShowCommandHelp"
+    },
+    {
+      "id": "psreadline.parameter-help",
+      "keys": "Alt+H",
+      "does": "Show the help of the parameter at the cursor",
+      "group": "Help",
+      "step": 4,
+      "default": "ShowParameterHelp"
+    },
+    {
+      "id": "psreadline.clear",
+      "keys": "Ctrl+L",
+      "does": "Clear the screen",
+      "group": "Help",
+      "step": 5,
+      "default": "ClearScreen"
+    }
+  ]
+}

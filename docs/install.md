@@ -73,7 +73,11 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | `~/.ssh/config` | marked block at the top: `Include config.d/*.conf`; the file becomes mode 0600 | `skip` has `ssh` |
 | pwsh's profile (`$PROFILE.CurrentUserAllHosts`) | marked block at the end: one line loading `kit.ps1` | `skip` has `powershell`; no `pwsh` yet |
 | Windows PowerShell 5.1's profile | marked block: two comment lines saying the kit is for pwsh | as above; only on Windows |
-| `~/.config/wezterm/wezterm.lua`, `keys.lua` | whole files (WezTerm, [terminal.md](terminal.md)) | `desktop = false` |
+| `~/.local/share/wiscokit/ps/keys.generated.ps1` | whole file, generated from `keys/psreadline.json` ([keyboard-first.md](keyboard-first.md)) | `skip` has `powershell` |
+| `~/.config/wezterm/wezterm.lua`, `keys.lua` | whole files (WezTerm, [terminal.md](terminal.md)); `keys.lua` generated from `keys/wezterm.json` | `desktop = false` |
+| VS Code's `keybindings.json` (`%APPDATA%\Code\User\`, `~/.config/Code/User/`) | whole file, generated from `keys/vscode.json`; a file with keys of its own is first kept as `keybindings.json.wiscokit-<UTC time>.bak` | `desktop = false`; no `pwsh` |
+| VS Code's `settings.json` (the same folder) | the kit's settings merged in (`home/.chezmoidata/vscode-settings.json`): each replaced in place or added after the last; comments and every other setting stay; a file that isn't JSON stops the apply with a line and is left as it is | `desktop = false`; no `pwsh` |
+| `~/.config/wiscokit/steps.json` | never by the apply: `kitx keys step` writes it (where each app's cheat sheet is) | until run |
 | `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` | whole file: one profile "PowerShell (kit)" and one scheme | not Windows; `desktop = false` |
 | Windows Terminal's `settings.json` | never by the apply: `kitx wt-actions` adds one action and its key, a backup beside it ([terminal.md](terminal.md)) | until run by hand |
 | the Linux tools (apt packages, `~/.local/bin`, `~/.local/share/fonts/wiscokit/`, stamps in `~/.local/share/wiscokit/pkg/`) | installed by the script `run_onchange_after_packages.sh.tmpl` (sudo asks once): [packages.md](packages.md) | Windows (there `winget configure`, by hand); `skip` has `packages`; not amd64 |
@@ -187,6 +191,8 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
    `~/.config/starship.toml`, `~/.local/bin/kitx` (Linux), `~/.local/share/wiscokit/`, `~/.cache/wiscokit/` (the
    tools' init code kept by `kit.ps1`) and `~/.config/wiscokit/` (keep `site.d` and `private-patterns` if they are
    a site's).
+   VS Code: delete `keybindings.json` (or put back the `.wiscokit-*.bak` beside it) and take the kit's lines out of
+   `settings.json` by hand (the names are in `home/.chezmoidata/vscode-settings.json`).
 3. `chezmoi purge` removes chezmoi's own config, its state and the source folder, asking `yes/no/all/quit` before
    each: the source folder is the kit's clone (`sourceDir`), so answer `no` there to keep it.
 4. Check: `grep -n wiscokit ~/.bashrc ~/.ssh/config` prints nothing.

@@ -1,0 +1,11 @@
+{
+  "kit_vscode_settings": {
+    "editor.fontFamily": "'{font}', monospace",
+    "terminal.integrated.fontFamily": "{font}",
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "workbench.startupEditor": "none",
+    "[powershell]": { "editor.formatOnSave": true },
+    "remote.SSH.showLoginTerminal": true,
+    "remote.SSH.connectTimeout": 30
+  }
+}

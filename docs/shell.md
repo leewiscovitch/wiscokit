@@ -14,7 +14,7 @@ tool that isn't installed is passed over without a word (`kitx doctor` names it,
 | Part | pwsh | bash |
 |---|---|---|
 | guard | interactive: not `-Command`, `-File`, `-EncodedCommand` or `-NonInteractive`, unless `-NoExit` | `$-` has `i` |
-| options and history | on Windows the console's output in UTF-8; PSReadLine: `EditMode Windows` (first: it resets the keys), `HistoryNoDuplicates`, 10000 lines, `PredictionSource HistoryAndPlugin`, `PredictionViewStyle ListView` (inline in a window under 50 by 5), Ctrl+Space `MenuComplete`, Alt+Enter `AddLine` (Windows Terminal's Shift+Enter arrives as Alt+Enter: [terminal.md](terminal.md)), Ctrl+R `ReverseSearchHistory` (only with `atuin = "off"`); then `keys.generated.ps1` when there is one (the cheat sheet's keys) | `histappend`, `checkwinsize`, `HISTCONTROL=ignoreboth:erasedups`, 100000 lines |
+| options and history | on Windows the console's output in UTF-8; PSReadLine: `EditMode Windows` (first: it resets the keys), `HistoryNoDuplicates`, 10000 lines, `PredictionSource HistoryAndPlugin`, `PredictionViewStyle ListView` (inline in a window under 50 by 5), Ctrl+R `ReverseSearchHistory` (only with `atuin = "off"`); then `keys.generated.ps1`, the cheat sheet's binds from `keys/psreadline.json`: Ctrl+Space `MenuComplete`, Alt+Enter `AddLine` (Windows Terminal's Shift+Enter arrives as Alt+Enter: [terminal.md](terminal.md)) | `histappend`, `checkwinsize`, `HISTCONTROL=ignoreboth:erasedups`, 100000 lines |
 | Starship | the prompt (`starship init powershell`), not with `skip = ["starship"]` | the prompt (`starship init bash`), the same |
 | zoxide | `z`, `zi`; `cd` stays `cd` | the same |
 | fzf | Ctrl+T a file at the cursor, Alt+C go to a folder, Alt+R a history line (only with `atuin = "off"`): PSReadLine handlers in `fzf.ps1`, no module | fzf's own `fzf --bash`: Ctrl+T, Alt+C, and Ctrl+R only with `atuin = "off"` |
@@ -43,7 +43,8 @@ What the files do, line by line, for a machine without chezmoi.
 Set-PSReadLineOption -EditMode Windows
 Set-PSReadLineOption -HistoryNoDuplicates -MaximumHistoryCount 10000 -HistorySearchCursorMovesToEnd
 Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle ListView
-Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete
+Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete   # these two: keys.generated.ps1
+Set-PSReadLineKeyHandler -Chord 'Alt+Enter' -Function AddLine
 Invoke-Expression (& starship init powershell | Out-String)
 Invoke-Expression (& zoxide init powershell | Out-String)
 function ll { eza -l @args }; function la { eza -la @args }; function lt { eza --tree @args }

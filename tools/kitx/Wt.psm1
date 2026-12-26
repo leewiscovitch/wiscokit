@@ -4,6 +4,7 @@
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Json.psm1')
 
 $script:Id = 'User.wiscokit.newline'
 $script:Keys = 'shift+enter'
@@ -19,72 +20,6 @@ function Get-KitWtSettingsPath {
         'Microsoft/Windows Terminal/settings.json'
     ) | ForEach-Object { Join-Path $env:LOCALAPPDATA $_ }
     $c | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-}
-
-function Get-KitJsonMember([string]$Text) {
-    # The top-level object's members of a JSON text with comments: name, the value's first and last index.
-    # Arrays at the top level are walked for their items too (Items: first and last index of each).
-    $members = [Collections.Generic.List[object]]::new()
-    $depth = 0; $i = 0; $n = $Text.Length
-    $key = $null; $valStart = -1; $lastString = $null; $items = $null; $itemStart = -1; $open = -1
-    while ($i -lt $n) {
-        $ch = $Text[$i]
-        if ($ch -eq '/' -and $i + 1 -lt $n -and $Text[$i + 1] -eq '/') { $j = $Text.IndexOf("`n", $i); $i = if ($j -lt 0) { $n } else { $j }; continue }
-        if ($ch -eq '/' -and $i + 1 -lt $n -and $Text[$i + 1] -eq '*') { $j = $Text.IndexOf('*/', $i + 2); $i = if ($j -lt 0) { $n } else { $j + 2 }; continue }
-        if ($ch -eq '"') {
-            $s = $i; $i++
-            while ($i -lt $n -and $Text[$i] -ne '"') { if ($Text[$i] -eq '\') { $i++ }; $i++ }
-            if ($depth -eq 1 -and $null -eq $key) { $lastString = $Text.Substring($s + 1, $i - $s - 1) }
-            if ($depth -eq 2 -and $null -ne $items -and $itemStart -lt 0) { $itemStart = $s }
-            $i++; continue
-        }
-        if ($ch -eq ':' -and $depth -eq 1 -and $null -eq $key) {
-            $key = $lastString; $j = $i + 1
-            while ($j -lt $n -and [char]::IsWhiteSpace($Text[$j])) { $j++ }
-            $valStart = $j; $i++; continue
-        }
-        if ($ch -eq '{' -or $ch -eq '[') {
-            if ($depth -eq 1 -and $ch -eq '[') { $items = [Collections.Generic.List[object]]::new(); $open = $i }
-            elseif ($depth -eq 2 -and $null -ne $items -and $itemStart -lt 0) { $itemStart = $i }
-            $depth++; $i++; continue
-        }
-        if ($ch -eq '}' -or $ch -eq ']') {
-            if ($depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) {
-                # A plain value as the list's last item: it ends before the `]`.
-                $e = $i - 1; while ($e -gt $itemStart -and [char]::IsWhiteSpace($Text[$e])) { $e-- }
-                $items.Add([pscustomobject]@{ First = $itemStart; Last = $e }); $itemStart = -1
-            }
-            if ($depth -eq 1 -and $null -ne $key) {
-                # A plain value as the object's last member: it ends before the `}`.
-                $e = $i - 1; while ($e -gt $valStart -and [char]::IsWhiteSpace($Text[$e])) { $e-- }
-                $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $e; Open = -1; Items = $null }); $key = $null
-            }
-            $depth--
-            if ($depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) { $items.Add([pscustomobject]@{ First = $itemStart; Last = $i }); $itemStart = -1 }
-            if ($depth -eq 1 -and $null -ne $key) {
-                $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $i; Open = $open; Items = $items })
-                $key = $null; $items = $null; $open = -1
-            }
-            $i++; continue
-        }
-        if ($ch -eq ',' -and $depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) {
-            $items.Add([pscustomobject]@{ First = $itemStart; Last = $i - 1 }); $itemStart = -1
-        }
-        if ($ch -eq ',' -and $depth -eq 1 -and $null -ne $key) {
-            $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $i - 1; Open = -1; Items = $null })
-            $key = $null
-        }
-        if ($depth -eq 2 -and $null -ne $items -and $itemStart -lt 0 -and -not [char]::IsWhiteSpace($ch) -and $ch -ne ',') { $itemStart = $i }
-        $i++
-    }
-    $members
-}
-
-function Get-KitIndent([string]$Text, [int]$At) {
-    # The whitespace at the start of the line that holds index $At.
-    $s = $Text.LastIndexOf("`n", [Math]::Max(0, $At - 1)) + 1
-    $j = $s; while ($j -lt $Text.Length -and ($Text[$j] -eq ' ' -or $Text[$j] -eq "`t")) { $j++ }
-    $Text.Substring($s, $j - $s)
 }
 
 function Add-KitWtItem([string]$Text, [string]$Name, [string]$Item, [string]$Nl) {

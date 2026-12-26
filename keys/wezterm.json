@@ -1,0 +1,422 @@
+{
+  "$schema": "./schema.json",
+  "v": 1,
+  "app": "wezterm",
+  "name": "WezTerm",
+  "match": {
+    "windows": {
+      "process": [
+        "wezterm-gui.exe"
+      ]
+    },
+    "linux": {
+      "class": [
+        "org.wezfurlong.wezterm"
+      ]
+    }
+  },
+  "leader": {
+    "keys": "Ctrl+A",
+    "timeout_ms": 1500
+  },
+  "entries": [
+    {
+      "id": "wezterm.split-right",
+      "keys": "Leader |",
+      "does": "Split: a new pane on the right",
+      "group": "Panes",
+      "step": 1,
+      "bind": {
+        "action": "SplitHorizontal",
+        "args": {
+          "domain": "CurrentPaneDomain"
+        }
+      }
+    },
+    {
+      "id": "wezterm.split-down",
+      "keys": "Leader -",
+      "does": "Split: a new pane below",
+      "group": "Panes",
+      "step": 1,
+      "bind": {
+        "action": "SplitVertical",
+        "args": {
+          "domain": "CurrentPaneDomain"
+        }
+      }
+    },
+    {
+      "id": "wezterm.zoom",
+      "keys": "Leader z",
+      "does": "Zoom the pane to the whole window and back",
+      "group": "Panes",
+      "step": 1,
+      "bind": {
+        "action": "TogglePaneZoomState"
+      }
+    },
+    {
+      "id": "wezterm.pane-left",
+      "keys": "Leader h",
+      "does": "Go to the pane on the left",
+      "group": "Panes",
+      "step": 2,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Left"
+      }
+    },
+    {
+      "id": "wezterm.pane-down",
+      "keys": "Leader j",
+      "does": "Go to the pane below",
+      "group": "Panes",
+      "step": 2,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Down"
+      }
+    },
+    {
+      "id": "wezterm.pane-up",
+      "keys": "Leader k",
+      "does": "Go to the pane above",
+      "group": "Panes",
+      "step": 2,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Up"
+      }
+    },
+    {
+      "id": "wezterm.pane-right",
+      "keys": "Leader l",
+      "does": "Go to the pane on the right",
+      "group": "Panes",
+      "step": 2,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Right"
+      }
+    },
+    {
+      "id": "wezterm.close-pane",
+      "keys": "Leader x",
+      "does": "Close the pane (asks if a program runs in it)",
+      "group": "Panes",
+      "step": 2,
+      "bind": {
+        "action": "CloseCurrentPane",
+        "args": {
+          "confirm": true
+        }
+      }
+    },
+    {
+      "id": "wezterm.pane-left-arrow",
+      "keys": "Leader Left",
+      "does": "Go to the pane on the left, by the arrow",
+      "group": "Panes",
+      "step": 3,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Left"
+      }
+    },
+    {
+      "id": "wezterm.pane-down-arrow",
+      "keys": "Leader Down",
+      "does": "Go to the pane below, by the arrow",
+      "group": "Panes",
+      "step": 3,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Down"
+      }
+    },
+    {
+      "id": "wezterm.pane-up-arrow",
+      "keys": "Leader Up",
+      "does": "Go to the pane above, by the arrow",
+      "group": "Panes",
+      "step": 3,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Up"
+      }
+    },
+    {
+      "id": "wezterm.pane-right-arrow",
+      "keys": "Leader Right",
+      "does": "Go to the pane on the right, by the arrow",
+      "group": "Panes",
+      "step": 3,
+      "bind": {
+        "action": "ActivatePaneDirection",
+        "args": "Right"
+      }
+    },
+    {
+      "id": "wezterm.pane-wider-left",
+      "keys": "Ctrl+Shift+Alt+Left",
+      "does": "Move the pane's edge left",
+      "group": "Panes",
+      "step": 4,
+      "default": "AdjustPaneSize(Left, 1)"
+    },
+    {
+      "id": "wezterm.pane-wider-right",
+      "keys": "Ctrl+Shift+Alt+Right",
+      "does": "Move the pane's edge right",
+      "group": "Panes",
+      "step": 4,
+      "default": "AdjustPaneSize(Right, 1)"
+    },
+    {
+      "id": "wezterm.new-tab",
+      "keys": "Leader c",
+      "does": "Open a new tab",
+      "group": "Tabs",
+      "step": 1,
+      "bind": {
+        "action": "SpawnTab",
+        "args": "CurrentPaneDomain"
+      }
+    },
+    {
+      "id": "wezterm.tab-by-number",
+      "keys": "Leader 1..9",
+      "does": "Go to tab 1 to 9",
+      "group": "Tabs",
+      "step": 1,
+      "bind": {
+        "action": "ActivateTab"
+      }
+    },
+    {
+      "id": "wezterm.next-tab",
+      "keys": "Leader n",
+      "does": "Go to the next tab",
+      "group": "Tabs",
+      "step": 2,
+      "bind": {
+        "action": "ActivateTabRelative",
+        "args": 1
+      }
+    },
+    {
+      "id": "wezterm.previous-tab",
+      "keys": "Leader p",
+      "does": "Go to the previous tab",
+      "group": "Tabs",
+      "step": 2,
+      "bind": {
+        "action": "ActivateTabRelative",
+        "args": -1
+      }
+    },
+    {
+      "id": "wezterm.next-tab-ctrl",
+      "keys": "Ctrl+Tab",
+      "does": "Go to the next tab, without the leader",
+      "group": "Tabs",
+      "step": 3,
+      "default": "ActivateTabRelative(1)"
+    },
+    {
+      "id": "wezterm.close-tab",
+      "keys": "Ctrl+Shift+W",
+      "does": "Close the tab",
+      "group": "Tabs",
+      "step": 3,
+      "default": "CloseCurrentTab { confirm: true }"
+    },
+    {
+      "id": "wezterm.new-window",
+      "keys": "Ctrl+Shift+N",
+      "does": "Open a new window",
+      "group": "Tabs",
+      "step": 5,
+      "default": "SpawnWindow"
+    },
+    {
+      "id": "wezterm.launcher",
+      "keys": "Leader Space",
+      "does": "Open the launcher (a site's entries first)",
+      "group": "Launching",
+      "step": 1,
+      "bind": {
+        "action": "ShowLauncher"
+      }
+    },
+    {
+      "id": "wezterm.command-palette",
+      "keys": "Ctrl+Shift+P",
+      "does": "Open the command palette (every action by name)",
+      "group": "Launching",
+      "step": 2,
+      "default": "ActivateCommandPalette"
+    },
+    {
+      "id": "wezterm.copy",
+      "keys": "Ctrl+Shift+C",
+      "does": "Copy the selection",
+      "group": "Copying",
+      "step": 2,
+      "default": "CopyTo(Clipboard)"
+    },
+    {
+      "id": "wezterm.paste",
+      "keys": "Ctrl+Shift+V",
+      "does": "Paste",
+      "group": "Copying",
+      "step": 2,
+      "default": "PasteFrom(Clipboard)"
+    },
+    {
+      "id": "wezterm.copy-mode",
+      "keys": "Leader [",
+      "does": "Start copy mode: move and select with the keys",
+      "group": "Copying",
+      "step": 3,
+      "bind": {
+        "action": "ActivateCopyMode"
+      }
+    },
+    {
+      "id": "wezterm.copy-mode-select",
+      "keys": "v",
+      "does": "Start selecting, in copy mode",
+      "group": "Copying",
+      "step": 3,
+      "default": "CopyMode(SetSelectionMode(Some(Cell)))"
+    },
+    {
+      "id": "wezterm.copy-mode-copy",
+      "keys": "y",
+      "does": "Copy the selection and leave copy mode",
+      "group": "Copying",
+      "step": 3,
+      "default": "Multiple([CopyTo(ClipboardAndPrimarySelection), CopyMode(Close)])"
+    },
+    {
+      "id": "wezterm.copy-mode-leave",
+      "keys": "Esc",
+      "does": "Leave copy mode",
+      "group": "Copying",
+      "step": 3,
+      "default": "CopyMode(Close)"
+    },
+    {
+      "id": "wezterm.quick-select",
+      "keys": "Ctrl+Shift+Space",
+      "does": "Pick text on the screen by hints (paths, hashes)",
+      "group": "Copying",
+      "step": 4,
+      "default": "QuickSelect"
+    },
+    {
+      "id": "wezterm.char-select",
+      "keys": "Ctrl+Shift+U",
+      "does": "Pick a character or an emoji by its name",
+      "group": "Copying",
+      "step": 5,
+      "default": "CharSelect"
+    },
+    {
+      "id": "wezterm.search",
+      "keys": "Ctrl+Shift+F",
+      "does": "Search the scrollback",
+      "group": "Scrollback",
+      "step": 3,
+      "default": "Search(CurrentSelectionOrEmptyString)"
+    },
+    {
+      "id": "wezterm.page-up",
+      "keys": "Shift+PageUp",
+      "does": "Scroll up a page",
+      "group": "Scrollback",
+      "step": 3,
+      "default": "ScrollByPage(NotNan(-1.0))"
+    },
+    {
+      "id": "wezterm.page-down",
+      "keys": "Shift+PageDown",
+      "does": "Scroll down a page",
+      "group": "Scrollback",
+      "step": 3,
+      "default": "ScrollByPage(NotNan(1.0))"
+    },
+    {
+      "id": "wezterm.clear-scrollback",
+      "keys": "Ctrl+Shift+K",
+      "does": "Clear the scrollback",
+      "group": "Scrollback",
+      "step": 5,
+      "default": "ClearScrollback(ScrollbackOnly)"
+    },
+    {
+      "id": "wezterm.font-bigger",
+      "keys": "Ctrl+=",
+      "does": "Make the text bigger",
+      "group": "The window",
+      "step": 4,
+      "default": "IncreaseFontSize"
+    },
+    {
+      "id": "wezterm.font-smaller",
+      "keys": "Ctrl+-",
+      "does": "Make the text smaller",
+      "group": "The window",
+      "step": 4,
+      "default": "DecreaseFontSize"
+    },
+    {
+      "id": "wezterm.font-reset",
+      "keys": "Ctrl+0",
+      "does": "Put the text's size back",
+      "group": "The window",
+      "step": 4,
+      "default": "ResetFontSize"
+    },
+    {
+      "id": "wezterm.full-screen",
+      "keys": "Alt+Enter",
+      "does": "Switch full screen on and off",
+      "group": "The window",
+      "step": 4,
+      "default": "ToggleFullScreen"
+    },
+    {
+      "id": "wezterm.reload",
+      "keys": "Ctrl+Shift+R",
+      "does": "Read the config again",
+      "group": "The window",
+      "step": 5,
+      "default": "ReloadConfiguration"
+    },
+    {
+      "id": "wezterm.debug",
+      "keys": "Ctrl+Shift+L",
+      "does": "Open the debug overlay (the config's errors)",
+      "group": "The window",
+      "step": 5,
+      "default": "ShowDebugOverlay"
+    },
+    {
+      "id": "wezterm.send-ctrl-a",
+      "keys": "Leader Ctrl+A",
+      "does": "Send Ctrl+a itself to the program",
+      "group": "The window",
+      "step": 3,
+      "bind": {
+        "action": "SendKey",
+        "args": {
+          "key": "a",
+          "mods": "CTRL"
+        }
+      }
+    }
+  ]
+}

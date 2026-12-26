@@ -8,6 +8,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Doctor.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Keys.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
@@ -16,6 +17,7 @@ usage: kitx <command> [args]
   status               what changed since the last apply, and who changed it
   pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
   wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
+  keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -127,6 +129,65 @@ function Invoke-WtActionsCommand([string[]]$Argv) {
     exit 0
 }
 
+function Invoke-KeysCommand([string[]]$Argv) {
+    $use = 'usage: kitx keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]'
+    $apps = @('wezterm', 'psreadline', 'vscode')
+    if ($Argv.Count -eq 0 -or $Argv[0] -in '--help', '-h') { $use; exit $(if ($Argv.Count) { 0 } else { 2 }) }
+    $sub = $Argv[0]; $rest = @($Argv | Select-Object -Skip 1)
+    switch ($sub) {
+        'render' {
+            $dry = $false
+            foreach ($a in $rest) { if ($a -eq '--dry') { $dry = $true } else { Stop-Kit 'render keys' "no option '$a'" 2 } }
+            $bad = @(Test-KitKeys)
+            if ($bad.Count) { foreach ($b in $bad) { [Console]::Error.WriteLine("kitx: render keys: $b") }; exit 1 }
+            $changed = @(Export-KitKeys -Dry:$dry)
+            if (-not $changed.Count) { 'nothing to change: the generated files are current'; exit 0 }
+            foreach ($c in $changed) { if ($dry) { "would write $c" } else { "wrote $c" } }
+            exit 0
+        }
+        'check' {
+            $dir = $null
+            for ($i = 0; $i -lt $rest.Count; $i++) {
+                if ($rest[$i] -eq '--dir' -and $i + 1 -lt $rest.Count) { $dir = $rest[++$i] } else { Stop-Kit 'check keys' "no option '$($rest[$i])'" 2 }
+            }
+            $bad = @(if ($dir) { Test-KitKeys -Dir $dir } else { Test-KitKeys })
+            if (-not $dir) { $bad += @(Export-KitKeys -Dry | ForEach-Object { "$_ is stale: run kitx keys render" }) }
+            if ($bad.Count) { foreach ($b in $bad) { [Console]::Error.WriteLine("kitx: check keys: $b") }; exit 1 }
+            'the keys are fine: the data, and the generated files current'
+            exit 0
+        }
+        'show' {
+            $all = $false; $app = $null
+            foreach ($a in $rest) {
+                if ($a -eq '--all') { $all = $true }
+                elseif ($a.StartsWith('-')) { Stop-Kit 'show keys' "no option '$a'" 2 }
+                elseif ($app) { Stop-Kit 'show keys' 'one app at a time' 2 }
+                else { $app = $a }
+            }
+            if ($app -and $app -notin $apps) { Stop-Kit 'show keys' "no app '$app' ($($apps -join ', '))" 2 }
+            $first = $true
+            foreach ($a in $(if ($app) { @($app) } else { $apps })) {
+                if (-not $first) { '' }; $first = $false
+                try { $step = Get-KitStep $a } catch { Stop-Kit 'show keys' $_.Exception.Message 1 }
+                Get-KitKeysShow -Data (Get-KitKeys $a) -Step $step -All:$all
+            }
+            exit 0
+        }
+        'step' {
+            if ($rest.Count -lt 1 -or $rest.Count -gt 2) { Stop-Kit 'set the step' 'kitx keys step <app> [<n>]' 2 }
+            $app = $rest[0]
+            if ($app -notin $apps) { Stop-Kit 'set the step' "no app '$app' ($($apps -join ', '))" 2 }
+            if ($rest.Count -eq 1) { try { Get-KitStep $app } catch { Stop-Kit 'read the step' $_.Exception.Message 1 }; exit 0 }
+            $n = 0
+            if (-not [int]::TryParse($rest[1], [ref]$n) -or $n -lt 1 -or $n -gt 5) { Stop-Kit 'set the step' "${app}: $($rest[1]) isn't a step 1 to 5" 2 }
+            try { Set-KitStep -App $app -Step $n } catch { Stop-Kit 'set the step' $_.Exception.Message 1 }
+            "$app at step $n ($(Get-KitStepsPath))"
+            exit 0
+        }
+        default { Stop-Kit 'run keys' "no command '$sub' ($use)" 2 }
+    }
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
@@ -134,5 +195,6 @@ switch ($Command) {
     'status' { Invoke-StatusCommand $Rest }
     'pkg' { Invoke-PkgCommand $Rest }
     'wt-actions' { Invoke-WtActionsCommand $Rest }
+    'keys' { Invoke-KeysCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }

@@ -7,7 +7,7 @@ both open the kit's pwsh ([shell.md](shell.md)). Nothing of this is written with
 | File | What it is |
 |---|---|
 | `home/dot_config/wezterm/wezterm.lua.tmpl` | WezTerm's config: font, scheme, little chrome, the keys from `keys.lua`, then `site.lua` |
-| `home/dot_config/wezterm/keys.lua` | the leader and the bindings (written by hand now; generated from the cheat sheet's data from Task 6 on) |
+| `home/dot_config/wezterm/keys.lua` | the leader and the bindings (generated from `keys/wezterm.json` by `kitx keys render`) |
 | `home/AppData/Local/Microsoft/Windows Terminal/Fragments/wiscokit/kit.json.tmpl` | Windows Terminal's fragment: one profile and one scheme |
 | `home/.chezmoidata/schemes.json` | the three schemes the kit knows, the colours as Windows Terminal ships them |
 | `tools/kitx/Wt.psm1` | `kitx wt-actions`: Shift+Enter in Windows Terminal's own `settings.json` |
@@ -48,8 +48,10 @@ config still loads.
 
 ### The keys
 
-The **leader is Ctrl+a**: press it, let go, then the key within 1.5 s. It is set in one place (`keys.lua` now; from
-Task 6 the cheat sheet's `keys/wezterm.json`, then `kitx keys render`).
+The **leader is Ctrl+a**: press it, let go, then the key within 1.5 s. The keys are the cheat sheet's
+`keys/wezterm.json`: `keys.lua` is generated from it (`kitx keys render`), so a key, or the leader itself, is
+changed there and rendered, never in `keys.lua` ([keyboard-first.md](keyboard-first.md)). The table below is the
+kit's own keys; WezTerm's defaults that the cheat sheet teaches are in [cheatsheet.md](cheatsheet.md).
 
 | Keys | Does |
 |---|---|

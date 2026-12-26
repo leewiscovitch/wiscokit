@@ -1,0 +1,51 @@
+{{- /* VS Code's two files: keybindings.json whole (the kit's keys, generated from keys/vscode.json) and the kit's
+       keys of settings.json (home/.chezmoidata/vscode-settings.json; `{font}` is terminal_font) merged, every other
+       key and comment kept. Not chezmoi targets: settings.json is VS Code's own file too. The folder is the home's
+       (AppData\Roaming\Code\User on Windows, ~/.config/Code/User elsewhere). A run_onchange script: it runs again
+       when its text, the keys and settings in it included, changes. Empty (not run) with desktop off or no pwsh. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and $kit.desktop (lookPath "pwsh") -}}
+{{-   $dir := joinPath .chezmoi.homeDir ".config" "Code" "User" -}}
+{{-   if eq .chezmoi.os "windows" -}}{{- $dir = joinPath .chezmoi.homeDir "AppData" "Roaming" "Code" "User" -}}{{- end -}}
+{{-   $os := ternary "windows" "linux" (eq .chezmoi.os "windows") -}}
+# wiscokit: VS Code's keybindings and settings (from home/.chezmoiscripts/run_onchange_after_vscode.ps1.tmpl)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Block.psm1" | replace "'" "''" }}'
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Json.psm1" | replace "'" "''" }}'
+$dir = '{{ $dir | replace "'" "''" }}'
+$keys = @'
+{{ include ".chezmoitemplates/vscode-keybindings.json" }}
+'@
+$settings = @'
+{{ .kit_vscode_settings | toJson | replace "{font}" $kit.terminal_font }}
+'@ | ConvertFrom-Json -AsHashtable
+$null = New-Item -ItemType Directory -Force $dir
+
+# keybindings.json: the kit's whole file; one that isn't the kit's is kept beside it first.
+$header = ($keys -split "`n")[0].TrimEnd("`r")
+$list = @(($keys | ConvertFrom-Json).{{ $os }})
+$text = $header + "`n" + (ConvertTo-Json -InputObject $list -Depth 20) + "`n"
+$kb = Join-Path $dir 'keybindings.json'
+if (Test-Path -LiteralPath $kb) {
+    $old = Get-Content -Raw -LiteralPath $kb
+    if ($old -and -not $old.StartsWith($header) -and ($old -replace '(?m)^\s*//.*$', '').Trim() -notin '', '[]') {
+        $bak = "$kb.wiscokit-$([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')).bak"
+        Copy-Item -LiteralPath $kb $bak
+        "wiscokit: VS Code's keybindings.json had keys of its own: kept as $bak"
+    }
+}
+if (-not (Test-Path -LiteralPath $kb) -or (Get-Content -Raw -LiteralPath $kb) -cne $text) {
+    [IO.File]::WriteAllText($kb, $text, [Text.UTF8Encoding]::new($false))
+}
+
+# settings.json: the kit's keys merged; a file that can't be read as JSON is left as it is.
+$sf = Join-Path $dir 'settings.json'
+if (Test-Path -LiteralPath $sf) { $f = Read-KitText $sf } else { $f = $null }
+$before = if ($f) { $f.Text } else { '' }
+try { $after = Merge-KitJsonText $before $settings }
+catch { [Console]::Error.WriteLine("kitx: merge settings.json: $sf`: $($_.Exception.Message)"); exit 1 }
+if ($after -cne $before) {
+    if ($f) { $null = Write-KitText $f $sf $after } else { [IO.File]::WriteAllText($sf, $after, [Text.UTF8Encoding]::new($false)) }
+}
+{{- end }}
