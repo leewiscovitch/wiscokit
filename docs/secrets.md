@@ -35,12 +35,13 @@ bw login <your account's mail>             # asks the master password (and a sec
 Before each apply that should read a secret:
 
 ```sh
+export BW_NOINTERACTION=true                # bw never asks on its own in the middle of an apply
 export BW_SESSION="$(bw unlock --raw)"     # asks the master password; prints the session key
 chezmoi apply
 bw lock                                     # when done; the session key is no longer good
 ```
 
-PowerShell: `$env:BW_SESSION = bw unlock --raw`, then `chezmoi apply`, then `bw lock`.
+PowerShell: `$env:BW_NOINTERACTION = 'true'; $env:BW_SESSION = bw unlock --raw`, then `chezmoi apply`, then `bw lock`.
 
 What to check: `kitx doctor`'s row `secrets` says the server and `unlocked` (`locked` is fine between applies;
 `unauthenticated` means `bw login` first). It runs `bw status`, which reads no item.
@@ -78,3 +79,18 @@ afterwards if you don't want them.
   to do; no `BW_SESSION`, no `bw`, or a session `bw` refuses each stop the apply naming the item, with no file;
   `chezmoi diff --skip-secrets` shows no value; `kitx status` works with `bw` locked; `kitx doctor`'s row shows the
   server and the state, never a value.
+- **For real** (2026-12-26, a Linux machine, a throwaway home, chezmoi 2.75.0): the server a **self-hosted
+  Vaultwarden** (1.37; its `/api/config` answers version 2026.6.0), a throwaway account with one login item
+  `wiscokit-example`, deleted afterwards. `bw` the kit's own pin, put in the throwaway home by `tools/pkg-linux.sh`
+  (`bw: installed 2026.11.2`; with another `bw` already on the PATH it says `ok: not the kit's` and leaves it). As
+  run:
+  - `bw config server https://<the server>`, `bw login <mail> --passwordenv BW_PASSWORD --raw` (the session key):
+    `bw config server` is all Vaultwarden needs; Bitwarden's page is right for it.
+  - `chezmoi diff --skip-secrets`: the value not in it. `chezmoi apply`: exit 0 in 1.8 s; the file mode 600, 25
+    bytes, the item's value (compared, not shown); `chezmoi status` empty after.
+  - No `BW_SESSION`: `error calling fail: wiscokit: the item wiscokit-example can't be read, bw is locked (no
+    BW_SESSION, see docs/secrets.md)`, no file.
+  - `bw lock`, the old key still set: `Vault is locked.` and `error calling bitwarden: .../bw get item
+    wiscokit-example: exit status 1`, no file. With `BW_NOINTERACTION=true` set (not
+    tried without it, where `bw` on a terminal may ask for the master password instead).
+  - `kitx doctor`'s row: `secrets ok bw: https://<the server>, locked (bw unlock before chezmoi apply)`.
