@@ -98,6 +98,14 @@ Describe 'the shell, every tool there' -Skip:(-not $script:linux) {
         $o = Pwsh $script:h $script:bin '$o = Get-PSReadLineOption; "$($o.PredictionViewStyle) $($o.PredictionSource) $($o.EditMode) $($o.HistoryNoDuplicates)"'
         $o | Should -Be 'ListView HistoryAndPlugin Windows True'
     }
+    It 'pwsh: the view follows the window''s size at each prompt, F2''s choice kept until the size crosses 50 by 5' {
+        $o = Pwsh $script:h $script:bin ('[bool](Get-Command Invoke-Starship-PreCommand -ErrorAction Ignore); ' +
+            '__kitViewFollow 40 30; (Get-PSReadLineOption).PredictionViewStyle; ' +
+            '__kitViewFollow 120 30; (Get-PSReadLineOption).PredictionViewStyle; ' +
+            'Set-PSReadLineOption -PredictionViewStyle InlineView; __kitViewFollow 130 40; (Get-PSReadLineOption).PredictionViewStyle; ' +
+            '__kitViewFollow 60 4; __kitViewFollow 90 30; (Get-PSReadLineOption).PredictionViewStyle')
+        ($o -split "`n") | Should -Be @('True', 'InlineView', 'ListView', 'InlineView', 'ListView')
+    }
     It 'pwsh: Alt+Enter adds a line (Windows Terminal''s Shift+Enter of the kit)' {
         Pwsh $script:h $script:bin ($script:handler -f 'Alt+Enter') | Should -Be 'AddLine'
     }

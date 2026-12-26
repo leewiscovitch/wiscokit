@@ -99,6 +99,21 @@ if ($kitReadLine) {
         if (($kitW -gt 0 -and $kitW -lt 50) -or ($kitH -gt 0 -and $kitH -lt 5)) { $kitView = 'InlineView' }
     } catch { $null = $_ }
     try { Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle $kitView -ErrorAction Stop -WarningAction Ignore } catch { $null = $_ }
+    # The view follows the size again at each prompt (Starship's Invoke-Starship-PreCommand, below): a pane's size is
+    # final only after its shell has started (a split in WezTerm), and a window can be made smaller later. It changes
+    # only when the size crosses 50 by 5, so a view chosen with F2 holds until then. -W, -H: a size, for the tests.
+    $global:__kitViewClass = $kitView
+    function global:__kitViewFollow([int]$W = -1, [int]$H = -1) {
+        try {
+            if ($W -lt 0) { $W = $Host.UI.RawUI.WindowWidth; $H = $Host.UI.RawUI.WindowHeight }
+            if ($W -le 0 -or $H -le 0) { return }
+            $v = if ($W -lt 50 -or $H -lt 5) { 'InlineView' } else { 'ListView' }
+            if ($v -ne $global:__kitViewClass) {
+                $global:__kitViewClass = $v
+                Set-PSReadLineOption -PredictionViewStyle $v -ErrorAction Stop -WarningAction Ignore
+            }
+        } catch { $null = $_ }
+    }
 {{- if eq $kit.atuin "off" }}
     Set-PSReadLineKeyHandler -Chord 'Ctrl+r' -Function ReverseSearchHistory
 {{- end }}
@@ -122,6 +137,8 @@ $kitFile = & $kitInit starship @('init', 'powershell', '--print-full-init') $kit
     [regex]::Replace($Code, $pattern, { param($m) "'" + $c.Replace("'", "''") + "'" })
 }
 if ($kitFile) { . $kitFile; & $kitDrop $kitFile }
+# Starship calls this in its prompt after it has kept the last command's status: the view follows the size there
+if ($kitReadLine) { function global:Invoke-Starship-PreCommand { __kitViewFollow } }
 {{- end }}
 
 # zoxide: z and zi, cd stays cd

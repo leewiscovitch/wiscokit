@@ -14,7 +14,7 @@ tool that isn't installed is passed over without a word (`kitx doctor` names it,
 | Part | pwsh | bash |
 |---|---|---|
 | guard | interactive: not `-Command`, `-File`, `-EncodedCommand` or `-NonInteractive`, unless `-NoExit` | `$-` has `i` |
-| options and history | on Windows the console's output in UTF-8; PSReadLine: `EditMode Windows` (first: it resets the keys), `HistoryNoDuplicates`, 10000 lines, `PredictionSource HistoryAndPlugin`, `PredictionViewStyle ListView` (inline in a window under 50 by 5), Ctrl+R `ReverseSearchHistory` (only with `atuin = "off"`); then `keys.generated.ps1`, the cheat sheet's binds from `keys/psreadline.json`: Ctrl+Space `MenuComplete`, Alt+Enter `AddLine` (Windows Terminal's Shift+Enter arrives as Alt+Enter: [terminal.md](terminal.md)) | `histappend`, `checkwinsize`, `HISTCONTROL=ignoreboth:erasedups`, 100000 lines |
+| options and history | on Windows the console's output in UTF-8; PSReadLine: `EditMode Windows` (first: it resets the keys), `HistoryNoDuplicates`, 10000 lines, `PredictionSource HistoryAndPlugin`, `PredictionViewStyle ListView` (inline in a window under 50 by 5, checked again at each prompt through Starship's `Invoke-Starship-PreCommand`: a split pane and a window made smaller follow), Ctrl+R `ReverseSearchHistory` (only with `atuin = "off"`); then `keys.generated.ps1`, the cheat sheet's binds from `keys/psreadline.json`: Ctrl+Space `MenuComplete`, Alt+Enter `AddLine` (Windows Terminal's Shift+Enter arrives as Alt+Enter: [terminal.md](terminal.md)) | `histappend`, `checkwinsize`, `HISTCONTROL=ignoreboth:erasedups`, 100000 lines |
 | Starship | the prompt (`starship init powershell`), not with `skip = ["starship"]` | the prompt (`starship init bash`), the same |
 | zoxide | `z`, `zi`; `cd` stays `cd` | the same |
 | fzf | Ctrl+T a file at the cursor, Alt+C go to a folder, Alt+R a history line (only with `atuin = "off"`): PSReadLine handlers in `fzf.ps1`, no module | fzf's own `fzf --bash`: Ctrl+T, Alt+C, and Ctrl+R only with `atuin = "off"` |
@@ -67,7 +67,8 @@ eval "$(atuin init bash --disable-up-arrow)"  # if wanted; after Starship: its h
   command seen before shows the list under the line (`<-/N>` on the right), F2 switches it to one grey suggestion
   in the line and back.
 - **What goes wrong:** a warning about `ListView` and the window size: the window is under 50 by 5 characters (the
-  kit then starts inline). A prompt without Starship's look: `starship` isn't on the PATH (`kitx doctor`).
+  kit then starts inline, and switches at the next prompt when a pane or window becomes that small; with `starship`
+  in `skip` only at the start). A prompt without Starship's look: `starship` isn't on the PATH (`kitx doctor`).
 
 ## The init code kept in `~/.cache/wiscokit/`
 
