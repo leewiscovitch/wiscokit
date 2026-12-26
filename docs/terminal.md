@@ -125,8 +125,9 @@ as a fallback, so in WezTerm any font shows them; Windows Terminal and VS Code n
 ## The look
 
 Three schemes both terminals have by name, and two fonts: the same prompt, `ll home` and a staged diff in WezTerm on
-the Windows 11 test machine. **The owner picks one**; the pick becomes the default in
-`home/.chezmoidata/profiles.json` (`kit_defaults`). Until then: `Campbell` and `JetBrainsMono Nerd Font Mono`.
+the Windows 11 test machine. **The owner's pick is the default** (`kit_defaults` in
+`home/.chezmoidata/profiles.json`): `Campbell` and `JetBrainsMono Nerd Font Mono`, the top left (2026-12-26: "I like
+this one").
 
 | | JetBrainsMono Nerd Font Mono | Cascadia Mono |
 |---|---|---|
