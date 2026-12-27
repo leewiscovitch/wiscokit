@@ -191,6 +191,25 @@ Describe 'tools/pkg-linux.sh' -Skip:(-not $IsLinux) {
         $s2 = Installer @($r.Line) @{ HOME = $h }
         $s2.Out | Should -Be @('kitdemo: ok')
     }
+    It 'a font archive: only the files its glob names land, and a second run is ok' {
+        $d = Join-Path $script:tmp "font-$([guid]::NewGuid())"; New-Item -ItemType Directory $d | Out-Null
+        foreach ($f in 'DemoFont-Regular.ttf', 'DemoFont-Bold.ttf', 'DemoFontPropo-Regular.ttf', 'README.md') { Set-Content (Join-Path $d $f) $f }
+        & tar -cJf "$d/demo.tar.xz" -C $d DemoFont-Regular.ttf DemoFont-Bold.ttf DemoFontPropo-Regular.ttf README.md
+        $sha = (Get-FileHash -Algorithm SHA256 "$d/demo.tar.xz").Hash.ToLowerInvariant()
+        $line = "rel demofont fonts file://$d/demo.tar.xz $sha 1.0 DemoFont-*.ttf -"
+        $s = Installer @($line)
+        $s.Out | Should -Contain 'demofont: installed 1.0'
+        @(Get-ChildItem (Join-Path $s.Home '.local/share/fonts/wiscokit/demofont') -Name | Sort-Object) | Should -Be @('DemoFont-Bold.ttf', 'DemoFont-Regular.ttf')
+        (Installer @($line) @{ HOME = $s.Home }).Out | Should -Be @('demofont: ok')
+    }
+    It 'an archive that won''t unpack says tar''s own cause' {
+        $d = Join-Path $script:tmp "bad-$([guid]::NewGuid())"; New-Item -ItemType Directory $d | Out-Null
+        Set-Content "$d/broken.tar.gz" 'not gzip at all'
+        $sha = (Get-FileHash -Algorithm SHA256 "$d/broken.tar.gz").Hash.ToLowerInvariant()
+        $s = Installer @("rel broken bin file://$d/broken.tar.gz $sha 1.0 pkg/broken broken")
+        $s.Code | Should -Be 1
+        $s.Out | Should -Match "^broken: couldn't: unpack broken\.tar\.gz: (gzip|tar): "
+    }
     It 'refuses a download whose sha256 isn''t the pin''s, and installs nothing' {
         $r = LocalRelease 'kitdemo'
         $s = Installer @($r.Line.Replace($r.Sha, ('0' * 64)))

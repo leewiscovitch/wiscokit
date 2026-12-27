@@ -36,7 +36,8 @@ chezmoi init --apply leewiscovitch/wiscokit
 ```
 
 - At the desktop, not over SSH (winget can't reach the Store from an SSH session).
-- **The first command** installs 14 tools (the list: [docs/packages.md](docs/packages.md)). On a new Windows 11
+- **The first command** installs 13 tools (the list: [docs/packages.md](docs/packages.md); WezTerm comes with the
+  second, per user). On a new Windows 11
   it first says `Configuration is not enabled`: run `winget configure --enable` once (a few minutes: it updates
   App Installer from the Store), then the command again.
 - **Windows asks for consent (UAC) once per installer that installs for the whole machine** (Git,

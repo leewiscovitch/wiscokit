@@ -105,14 +105,17 @@ fetch() { # fetch <name> <url> <sha256> <file>
     [ "$got" = "$3" ] || { couldnt "$1" "the download's sha256 is $got, the pin says $3"; return 1; }
 }
 
-unpack() { # unpack <archive> <dir>
+unpack() { # unpack <archive> <dir> [<glob>]: only the files the glob names when given; on failure $why says why
     mkdir -p "$2"
     case $1 in
-        *.tar.gz|*.tgz) tar -xzf "$1" -C "$2" ;;
-        *.tar.xz) tar -xJf "$1" -C "$2" ;;
-        *.zip) unzip -q "$1" -d "$2" ;;
-        *) return 1 ;;
+        *.tar.gz|*.tgz) set -- "$1" "$2" z "${3:-}" ;;
+        *.tar.xz) set -- "$1" "$2" J "${3:-}" ;;
+        *.zip) if [ -n "${3:-}" ]; then unzip -q "$1" "$3" -d "$2" 2>"$tmp/unpack.err"; else unzip -q "$1" -d "$2" 2>"$tmp/unpack.err"; fi
+               rc=$?; why=$(tail -1 "$tmp/unpack.err"); return $rc ;;
+        *) why='not an archive the kit knows'; return 1 ;;
     esac
+    if [ -n "$4" ]; then tar -x"$3"f "$1" -C "$2" --wildcards "$4" 2>"$tmp/unpack.err"; else tar -x"$3"f "$1" -C "$2" 2>"$tmp/unpack.err"; fi
+    rc=$?; why=$(grep -v 'Exiting with failure' "$tmp/unpack.err" | tail -1); return $rc
 }
 
 old_ifs=$IFS
@@ -138,19 +141,22 @@ for line in $rel_lines; do
         say "$name: ok: not the kit's ($p)"; continue
     fi
     if [ -n "$dry" ]; then say "$name: would install $version ($into)"; continue; fi
-    file=$tmp/${url##*/}
+    # one tool's download at a time: the last one's is gone before the next comes (a /tmp with a quota per user
+    # holds only so much: the font archive unpacked beside the .debs didn't fit there)
+    work=$tmp/rel; rm -rf "$work"; mkdir -p "$work"
+    file=$work/${url##*/}
     fetch "$name" "$url" "$sha" "$file" || continue
     case $into in
         bin)
             src=$file
             if [ "${bin##*/}" != "${url##*/}" ]; then
-                unpack "$file" "$tmp/$name" || { couldnt "$name" "unpack ${url##*/}: not an archive the kit knows"; continue; }
-                src=$tmp/$name/$bin
+                unpack "$file" "$work/x" || { couldnt "$name" "unpack ${url##*/}: $why"; continue; }
+                src=$work/x/$bin
             fi
             [ -f "$src" ] || { couldnt "$name" "no $bin in ${url##*/}"; continue; }
             mkdir -p "$bindir" && install -m 0755 "$src" "$bindir/${bin##*/}" || { couldnt "$name" "copy to $bindir"; continue; } ;;
         deb)
-            log=$tmp/$name.log
+            log=$work/$name.log
             if ! $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$lock_wait" install -y -q "$file" >"$log" 2>&1; then
                 couldnt "$name" "apt-get: $(grep -E '^(E|W): ' "$log" | tail -1)"; continue
             fi
@@ -158,16 +164,17 @@ for line in $rel_lines; do
             gone=$(awk '/^The following packages will be REMOVED:/ { on = 1; next } on && /^  / { printf "%s", $0; next } { on = 0 }' "$log" | tr -s ' ' | sed 's/^ //')
             [ -z "$gone" ] || say "$name: removed $gone (the new package conflicts with it)" ;;
         fonts)
-            unpack "$file" "$tmp/$name" || { couldnt "$name" "unpack ${url##*/}: not an archive the kit knows"; continue; }
+            unpack "$file" "$work/x" "$bin" || { couldnt "$name" "unpack ${url##*/}: $why"; continue; }
             rm -rf "$target" && mkdir -p "$target" || { couldnt "$name" "make $target"; continue; }
             n=0
-            for f in "$tmp/$name"/$bin; do [ -f "$f" ] && cp "$f" "$target/" && n=$((n + 1)); done
+            for f in "$work/x"/$bin; do [ -f "$f" ] && cp "$f" "$target/" && n=$((n + 1)); done
             [ $n -gt 0 ] || { couldnt "$name" "no $bin in ${url##*/}"; continue; }
             command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$target" >/dev/null 2>&1 ;;
     esac
     mkdir -p "$state" && printf '%s\n' "$sha" > "$stamp"
     say "$name: installed $version"
 done
+rm -rf "$tmp/rel"
 IFS=$old_ifs
 
 exit $failed
