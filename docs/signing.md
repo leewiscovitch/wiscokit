@@ -283,3 +283,12 @@ A signature on Windows PowerShell 5.1's profile stays (its two lines don't chang
 ## Where a site has run this
 
 A site that has run part 5 or 6 for real adds a line here (what held, no value of its own).
+
+- **Part 5, one site, 2026-12-27:** a code-signing certificate from the site's own CA (RSA 3072, `codeSigning`
+  only, two years), its key on one Linux machine only, scripts signed there by `osslsigncode` 2.13 (part 7) with a
+  timestamp: `Valid` on Windows 11 (5.1 and 7) and Windows Server 2025 (5.1). The two stores filled by a script
+  of the site's own (the CA into Root, the certificate into Trusted Publishers, .NET's store classes) on a machine
+  in no domain and on a domain member: under `AllSigned` a signed script ran with no prompt, a changed one was
+  refused (`HashMismatch`), an unsigned one too (`NotSigned`), and with the CA taken out again the chain was
+  refused. Held. **The GPO itself was not run** there (the owner's call: later), so the policy half of part 5 is
+  still as written, not proved.
