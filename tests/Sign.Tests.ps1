@@ -33,9 +33,14 @@ Describe 'Remove-KitSignature' {
         $f = NewFile "a`n# SIG # Begin signature block is only a line here`n"
         Remove-KitSignature $f | Should -BeFalse
     }
-    It 'leaves a begin mark that is not at the end alone' {
-        $f = NewFile "# SIG # Begin signature block`n# SIG # End signature block`nWrite-Output 1`n"
+    It 'leaves marks with no signature between them alone' {
+        $f = NewFile "# SIG # Begin signature block`nWrite-Output 1`n# SIG # End signature block`n"
         Remove-KitSignature $f | Should -BeFalse
+    }
+    It 'takes out a signature that another tool''s lines follow, and keeps those lines' {
+        $f = NewFile ("a`n" + $script:sig + "Set-Alias x y`n")
+        Remove-KitSignature $f | Should -BeTrue
+        [IO.File]::ReadAllText($f) | Should -BeExactly "a`nSet-Alias x y`n"
     }
 }
 

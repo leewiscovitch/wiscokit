@@ -186,12 +186,14 @@ if ([IO.Directory]::Exists($kitSite)) {
     $kitFiles = [IO.Directory]::GetFiles($kitSite, '*.ps1'); [Array]::Sort($kitFiles, [StringComparer]::Ordinal)
     foreach ($kitFile in $kitFiles) {
 {{- if $kit.sign }}
-        # sign is on: a site's part loads only with a valid signature (a site signs its own)
-        if ((Get-AuthenticodeSignature -LiteralPath $kitFile).Status -ne 'Valid') {
+        # sign is on: a site's part loads only with a valid signature (a site signs its own). Where the cmdlet's own
+        # module can't load (AllSigned with Microsoft's certificate not trusted), PowerShell checks the file itself.
+        $kitSig = try { (Get-AuthenticodeSignature -LiteralPath $kitFile -ErrorAction Stop).Status.ToString() } catch { 'policy' }
+        if ($kitSig -notin 'Valid', 'policy') {
             [Console]::Error.WriteLine("wiscokit: skip site.d/$([IO.Path]::GetFileName($kitFile)): no valid signature (sign = true)"); continue
         }
 {{- end }}
         try { . $kitFile } catch { [Console]::Error.WriteLine("wiscokit: load site.d/$([IO.Path]::GetFileName($kitFile)): $($_.Exception.Message)") }
     }
 }
-& $kitDone kitDir kitCache kitSelf kitStarshipConfig kitPathDirs kitExts kitTool kitInit kitDrop kitReadLine kitView kitW kitH kitSite kitFiles kitFile kitFzfHistory kitDone
+& $kitDone kitDir kitCache kitSelf kitStarshipConfig kitPathDirs kitExts kitTool kitInit kitDrop kitReadLine kitView kitW kitH kitSite kitFiles kitFile kitFzfHistory kitSig kitDone

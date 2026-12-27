@@ -151,7 +151,7 @@ function Test-KitBlock {
 }
 
 function Test-KitSignatureBlock {
-    # $true when the file ends in an Authenticode signature block (`# SIG # Begin signature block` .. its end mark).
+    # $true when the file holds an Authenticode signature block (`# SIG # Begin signature block` .. its end mark).
     [OutputType([bool])]
     param([Parameter(Mandatory)][string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return $false }
@@ -159,20 +159,21 @@ function Test-KitSignatureBlock {
 }
 
 function Find-KitSignature([string]$Text) {
-    # Where the signature block starts, with the empty line Set-AuthenticodeSignature puts before it; $null when the
-    # text doesn't end in one.
-    $m = [regex]::Match($Text, '(?m)^# SIG # Begin signature block\r?$(?![\s\S]*^# SIG # Begin signature block)')
-    if (-not $m.Success) { return $null }
-    if ($Text.Substring($m.Index) -notmatch '(?m)^# SIG # End signature block\r?\n?\s*\z') { return $null }
+    # The last signature block (`# SIG # Begin signature block`, lines of base64 after `# `, its end mark) as the
+    # start and the end of the text to cut, with the empty line Set-AuthenticodeSignature puts before it; $null when
+    # there is none. Lines another tool added after the block are not part of it.
+    $ms = [regex]::Matches($Text, '(?m)^# SIG # Begin signature block\r?\n(?:# [A-Za-z0-9+/=]+\r?\n)+# SIG # End signature block(?:\r?\n|\z)')
+    if (-not $ms.Count) { return $null }
+    $m = $ms[$ms.Count - 1]
     $at = $m.Index
     $pre = $Text.Substring(0, $at)
     if ($pre.EndsWith("`n`r`n") -or $pre.EndsWith("`r`n`r`n")) { $at -= 2 }
     elseif ($pre.EndsWith("`n`n")) { $at -= 1 }
-    $at
+    , @($at, ($m.Index + $m.Length))
 }
 
 function Remove-KitSignature {
-    # Takes the signature block at the end of the file out (and the empty line signing put before it); returns $true
+    # Takes the last signature block out (and the empty line signing put before it; lines after it stay); returns $true
     # when the file changed. The encoding and the line ends of the rest are kept.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
     [CmdletBinding()]
@@ -180,9 +181,9 @@ function Remove-KitSignature {
     param([Parameter(Mandatory)][string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return $false }
     $f = Read-KitText $Path
-    $at = Find-KitSignature $f.Text
-    if ($null -eq $at) { return $false }
-    Write-KitText $f $Path $f.Text.Substring(0, $at)
+    $cut = Find-KitSignature $f.Text
+    if ($null -eq $cut) { return $false }
+    Write-KitText $f $Path ($f.Text.Substring(0, $cut[0]) + $f.Text.Substring($cut[1]))
 }
 
 function Set-KitProfileBlock {
