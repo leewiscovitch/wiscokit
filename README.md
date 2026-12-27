@@ -61,3 +61,9 @@ are `~/.ssh/config`'s (a file per host in `~/.ssh/config.d/`); on Windows the ss
 administrator. The kit tells Remote-SSH to install its workspace extensions on each host. All of it, as seen:
 [docs/vscode-remote.md](docs/vscode-remote.md); Claude Code in the editor and on a host:
 [docs/claude-code-vscode.md](docs/claude-code-vscode.md).
+
+## Signing PowerShell scripts
+
+A guide from the execution policy to a private CA and signing on Linux, each part tried on a test machine, and how
+the kit runs under `AllSigned` (`sign = true`, `kitx sign`): [docs/signing.md](docs/signing.md). `AllSigned` is for
+test machines first; on a daily one it is your call after reading its cost there.

@@ -83,7 +83,8 @@ file in place of the call (made again when `starship.toml` changes). If a later 
 the code is kept as Starship gave it.
 
 - **By hand:** `Remove-Item ~/.cache/wiscokit -Recurse` forces new files at the next start; nothing else reads them.
-- Under `AllSigned` these files are unsigned code: Task 9 (signing) decides what they become.
+- Under `AllSigned` these files are unsigned code, which the policy refuses: with `sign = true` the kit runs their
+  text as a script block instead ([signing.md](signing.md) "How the kit lives under AllSigned").
 
 bash's part runs the tools each time: it adds 40 to 100 ms all told (below), so it keeps nothing.
 
