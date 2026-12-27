@@ -97,7 +97,8 @@ host). `kitx pkg vscode` installs them all here.
 
 A list of extension ids in the user settings (here): installed on every host at each connect, when missing.
 **The kit writes it:** the ids of `packages/vscode-extensions.json` whose `where` is `workspace`, merged into
-`settings.json` like the kit's other settings ([install.md](install.md) "What the kit touches").
+`settings.json` like the kit's other settings ([install.md](install.md) "What the kit touches"). Seen: `chezmoi update` on the
+Windows machine wrote the line with the five ids and kept a key an extension had added (`claudeCode.newLook`).
 
 Seen: with the list set and the window reloaded ("Developer: Reload Window"), the host's
 `~/.vscode-server/extensions/` filled in about two minutes: the five, plus what Python brings along (Pylance,
