@@ -36,6 +36,14 @@ of 2026-12-23), release
   link `WezTerm` to `wezterm-gui.exe`. winget's `wez.wezterm` (the stable, machine-wide) is uninstalled first: its
   folder in `C:\Program Files` comes earlier on the PATH than any user folder. Windows asks for consent once for
   that uninstall. The SHA-256 is checked before anything is unpacked.
+- **The Microsoft Visual C++ runtime is installed first** (`Microsoft.VCRedist.2015+.x64` by winget, machine-wide:
+  one more consent prompt), when `vcruntime140.dll` isn't in `System32`. Every exe of the zip imports
+  `VCRUNTIME140.dll`, and the zip doesn't carry it; the stable's installer did, in its own folder, so it went with
+  the uninstall. Seen 2026-12-27 on a fresh Windows 11: `wezterm-gui.exe` stopped at start with "The code execution
+  cannot proceed because VCRUNTIME140.dll was not found", and `wezterm.exe --version` printed nothing. Check by
+  hand: `Test-Path $env:SystemRoot\System32\vcruntime140.dll`; install by hand:
+  `winget install --id Microsoft.VCRedist.2015+.x64 -e` (it asks for consent). `packages/windows.json`'s `needs`
+  holds it.
 - **The Windows files carry no Authenticode signature** (seen 2026-12-27: `osslsigncode verify` on `wezterm-gui.exe`
   and `wezterm.exe` says "No signature found"). The stable's installer is upstream's, unsigned too. The kit's
   SHA-256 is what vouches for the files.

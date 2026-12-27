@@ -11,7 +11,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "url", "version", "sha256", "dir", "into", "exe", "link", "path", "replaces", "desktop", "why"],
+        "required": ["name", "url", "version", "sha256", "dir", "into", "exe", "link", "path", "replaces", "needs", "desktop", "why"],
         "additionalProperties": false,
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "the same name as in linux.json" },
@@ -24,6 +24,19 @@
           "link": { "type": "string", "minLength": 1, "description": "the Start menu link's name" },
           "path": { "type": "boolean", "description": "the folder goes on the user's PATH" },
           "replaces": { "type": ["string", "null"], "description": "a winget id uninstalled first (it would conflict), or null" },
+          "needs": {
+            "type": "array",
+            "description": "runtimes installed by winget first (machine-wide), each seen by its file in System32",
+            "items": {
+              "type": "object",
+              "required": ["id", "file"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "description": "the winget id" },
+                "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$", "description": "a file in System32 that is there when it is installed" }
+              }
+            }
+          },
           "desktop": { "type": "boolean" },
           "why": { "type": "string", "minLength": 10 }
         }

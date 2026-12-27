@@ -1,7 +1,7 @@
 # WezTerm's pinned nightly (docs/wezterm-nightly.md): the take against a release made on disk (a mismatch, a
 # missing asset, another day: each stops with one line; the pins it prints are the ones the JSON files hold the
 # shape of), the per-user install of packages/windows.json's tools into throwaway folders (installed, ok, a moved
-# pin, a bad sha256, a dry run, winget's package replaced), doctor's pin row, and the pins of the two files agree.
+# pin, a bad sha256, a dry run, winget's package replaced, a runtime it needs), doctor's pin row, and the pins of the two files agree.
 BeforeAll {
     $script:root = Split-Path $PSScriptRoot -Parent
     Import-Module (Join-Path $script:root 'tools/kitx/WezTerm.psm1') -Force
@@ -39,11 +39,11 @@ BeforeAll {
     }
     function script:Tool([string]$Zip, [string]$Dir = "WezTerm-windows-$script:v") {
         [pscustomobject]@{ name = 'wezterm'; url = $Zip; version = $script:v; sha256 = (Sha $Zip); dir = $Dir; into = 'WezTerm'
-            exe = 'wezterm-gui.exe'; link = 'WezTerm'; path = $true; replaces = 'wez.wezterm'; desktop = $true; why = 'the tests' }
+            exe = 'wezterm-gui.exe'; link = 'WezTerm'; path = $true; replaces = 'wez.wezterm'; needs = @(); desktop = $true; why = 'the tests' }
     }
     function script:Places {
         $p = NewDir
-        @{ Programs = (Join-Path $p 'Programs'); State = (Join-Path $p 'pkg'); StartMenu = ''; Replaced = (Join-Path $p 'ProgramFiles/WezTerm'); NoUserPath = $true; Winget = '' }
+        @{ Programs = (Join-Path $p 'Programs'); State = (Join-Path $p 'pkg'); StartMenu = ''; Replaced = (Join-Path $p 'ProgramFiles/WezTerm'); System = (Join-Path $p 'System32'); NoUserPath = $true; Winget = '' }
     }
 }
 AfterAll { Remove-Item -Recurse -Force $script:tmp -ErrorAction SilentlyContinue }
@@ -159,6 +159,65 @@ Describe 'the kit''s own Windows releases, per user' {
             $z = NewZip (NewDir) "WezTerm-windows-$script:v"
             @(Install-KitWinRelease -Tool (Tool $z) @script:p)[-1] | Should -Match "^wezterm: couldn't: winget uninstall wez.wezterm exited "
             Join-Path $script:p.Programs 'WezTerm' | Should -Not -Exist
+        }
+    }
+    Context 'a runtime it needs' {
+        BeforeAll {
+            $script:saved2 = @{}
+            foreach ($k in 'FAKE_WINGET_STATE', 'FAKE_WINGET_FAIL', 'FAKE_WINGET_DIR') { $script:saved2[$k] = [Environment]::GetEnvironmentVariable($k) }
+            $script:fake = Join-Path $PSScriptRoot 'fixtures/packages/fake-winget.ps1'
+            $script:vc = 'Microsoft.VCRedist.2015+.x64'
+            function script:NeedTool([string]$Zip) {
+                $t = Tool $Zip; $t.replaces = $null
+                $t.needs = @([pscustomobject]@{ id = $script:vc; file = 'vcruntime140.dll' }); $t
+            }
+        }
+        AfterAll { foreach ($k in $script:saved2.Keys) { [Environment]::SetEnvironmentVariable($k, $script:saved2[$k]) } }
+        BeforeEach {
+            $script:p = Places; $script:p.Winget = $script:fake
+            $env:FAKE_WINGET_STATE = Join-Path $script:tmp "$([guid]::NewGuid()).txt"
+            Set-Content $env:FAKE_WINGET_STATE -Value @()
+            $env:FAKE_WINGET_DIR = ''; $env:FAKE_WINGET_FAIL = ''
+        }
+        It 'installs a missing one by winget first, then the program' {
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            $o = @(Install-KitWinRelease -Tool (NeedTool $z) @script:p)
+            $o | Should -Contain "wezterm: installed winget's $script:vc"
+            $o[-1] | Should -Be "wezterm: installed $script:v"
+            Get-Content $env:FAKE_WINGET_STATE | Should -Contain $script:vc
+        }
+        It 'installs it when the program is there already and the runtime isn''t' {
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            $t = NeedTool $z; $t.needs = @()
+            @(Install-KitWinRelease -Tool $t @script:p)[-1] | Should -Be "wezterm: installed $script:v"
+            $o = @(Install-KitWinRelease -Tool (NeedTool $z) @script:p)
+            $o | Should -Contain "wezterm: installed winget's $script:vc"
+            $o[-1] | Should -Be 'wezterm: ok'
+        }
+        It 'is ok when the runtime''s file is there, without asking winget' {
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            New-Item -ItemType Directory -Force $script:p.System | Out-Null
+            Set-Content (Join-Path $script:p.System 'vcruntime140.dll') 'a dll'
+            $o = @(Install-KitWinRelease -Tool (NeedTool $z) @script:p)
+            $o | Should -Not -Contain "wezterm: installed winget's $script:vc"
+            $o[-1] | Should -Be "wezterm: installed $script:v"
+        }
+        It 'a dry run names it' {
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            @(Install-KitWinRelease -Tool (NeedTool $z) -Dry @script:p) |
+                Should -Be @("wezterm: would install winget's $script:vc (wezterm needs it)", "wezterm: would install $script:v")
+        }
+        It 'stops before unpacking when its install fails' {
+            $env:FAKE_WINGET_FAIL = $script:vc
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            @(Install-KitWinRelease -Tool (NeedTool $z) @script:p)[-1] | Should -Match "^wezterm: couldn't: winget install $([regex]::Escape($script:vc)) exited "
+            Join-Path $script:p.Programs 'WezTerm' | Should -Not -Exist
+        }
+        It 'stops when winget isn''t here to install it' {
+            $script:p.Winget = ''
+            $z = NewZip (NewDir) "WezTerm-windows-$script:v"
+            @(Install-KitWinRelease -Tool (NeedTool $z) @script:p)[-1] |
+                Should -Be "wezterm: couldn't: it needs winget's $script:vc (no vcruntime140.dll) and winget isn't here to install it"
         }
     }
     It 'Invoke-KitPkgWinRelease: desktop off is off; a couldn''t is exit 1' {

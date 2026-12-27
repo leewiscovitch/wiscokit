@@ -71,8 +71,9 @@ winget configure -f $env:TEMP\wiscokit.dsc.yaml
   again: what is installed is checked and left alone, only the rest is installed.
 - Check: `winget list --source winget` names each id, or `kitx doctor` (a row a tool).
 - WezTerm is not in this file: the first `chezmoi apply` installs it per user from `packages/windows.json`
-  ([wezterm-nightly.md](wezterm-nightly.md)), with no consent prompt, unless winget's stable `wez.wezterm` is there:
-  it is uninstalled first, and that asks once.
+  ([wezterm-nightly.md](wezterm-nightly.md)). Two consent prompts may come with it: the Visual C++ runtime
+  (`Microsoft.VCRedist.2015+.x64`, which WezTerm needs) when it isn't there, and the uninstall of winget's stable
+  `wez.wezterm` when that is there.
 
 ## Later runs: `kitx pkg`
 

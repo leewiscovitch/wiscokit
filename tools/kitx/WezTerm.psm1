@@ -104,13 +104,15 @@ function Test-KitWingetHas {
 function Install-KitWinRelease {
     # One tool of packages/windows.json, per user: the zip downloaded, its sha256 checked before anything is
     # unpacked, its folder `dir` into <Programs>\<into>, a stamp holding the sha256 (a moved pin installs again),
-    # the folder on the user's PATH, a Start menu link. The winget package it replaces is uninstalled first.
+    # the folder on the user's PATH, a Start menu link. A runtime it needs (`needs`: a winget id and the file in
+    # System32 that shows it is there) is installed by winget first; the winget package it replaces is uninstalled.
     # Returns the lines; the last is the tool's own.
     param([Parameter(Mandatory)]$Tool, [switch]$Dry,
         [string]$Programs = $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs' }),
         [string]$State = (Join-Path $HOME '.local/share/wiscokit/pkg'),
         [string]$StartMenu = $(if ($env:APPDATA) { Join-Path $env:APPDATA 'Microsoft/Windows/Start Menu/Programs' }),
         [string]$Replaced = $(if ($env:ProgramFiles) { Join-Path $env:ProgramFiles 'WezTerm' }),
+        [string]$System = $(if ($env:SystemRoot) { Join-Path $env:SystemRoot 'System32' }),
         [switch]$NoUserPath, [string]$Winget)
     $n = $Tool.name
     if (-not $Programs) { return "${n}: couldn't: no folder for programs (LOCALAPPDATA isn't set)" }
@@ -121,11 +123,26 @@ function Install-KitWinRelease {
     # the winget package this replaces: seen by winget, or by its folder where winget can't list (an SSH session)
     $old = $Tool.PSObject.Properties['replaces'] -and $Tool.replaces -and
         ((Test-KitWingetHas $Winget $Tool.replaces) -or ($Replaced -and (Test-Path -LiteralPath $Replaced)))
-    if ($have -and -not $old) { return "${n}: ok" }
+    # a runtime is there when its file is in System32 (winget can't list from every session), else when winget lists it
+    $missing = @(foreach ($d in @($Tool.needs)) {
+        if ($d -and -not ($System -and (Test-Path -LiteralPath (Join-Path $System $d.file))) -and -not (Test-KitWingetHas $Winget $d.id)) { $d }
+    })
+    if ($have -and -not $old -and -not $missing) { return "${n}: ok" }
     if ($Dry) {
+        foreach ($d in $missing) { "${n}: would install winget's $($d.id) (${n} needs it)" }
         if ($old) { "${n}: would uninstall winget's $($Tool.replaces) (the kit's build replaces it)" }
         if (-not $have) { "${n}: would install $($Tool.version)" } else { "${n}: ok" }
         return
+    }
+    foreach ($d in $missing) {
+        if (-not $Winget) { return "${n}: couldn't: it needs winget's $($d.id) (no $($d.file)) and winget isn't here to install it" }
+        "${n}: installing winget's $($d.id) (${n} needs it; Windows may ask for consent)"
+        $out = @(& $Winget install --id $d.id -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | ForEach-Object { "$_" })
+        if ($LASTEXITCODE -ne 0) {
+            $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
+            return "${n}: couldn't: winget install $($d.id) exited $LASTEXITCODE$(if ($last) { ": $($last.Trim())" })"
+        }
+        "${n}: installed winget's $($d.id)"
     }
     if ($old) {
         if (-not $Winget) { return "${n}: couldn't: winget's $($Tool.replaces) is installed and winget isn't here to remove it" }

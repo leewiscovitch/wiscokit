@@ -42,7 +42,8 @@ chezmoi init --apply leewiscovitch/wiscokit
   App Installer from the Store), then the command again.
 - **Windows asks for consent (UAC) once per installer that installs for the whole machine** (Git,
   Starship, fzf, fd, the font): answer Yes each time, soon (one left a few minutes may fail with
-  `1602`; run the command again and only the rest is installed). **A prompt may open behind the window:** a
+  `1602`; run the command again and only the rest is installed). The second command may ask twice more, for
+  WezTerm: the Visual C++ runtime it needs, and removing winget's stable WezTerm if it is there. **A prompt may open behind the window:** a
   shield flashing in the taskbar; click it. It ends with `Configuration successfully applied` (10 minutes on a
   laptop; an hour on a small test VM, half of it prompts waiting behind the window).
 - **The second command in a new PowerShell window** (the old one doesn't know the new tools' paths). It asks

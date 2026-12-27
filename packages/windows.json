@@ -12,6 +12,12 @@
       "link": "WezTerm",
       "path": true,
       "replaces": "wez.wezterm",
+      "needs": [
+        {
+          "id": "Microsoft.VCRedist.2015+.x64",
+          "file": "vcruntime140.dll"
+        }
+      ],
       "desktop": true,
       "why": "the terminal; winget's wez.wezterm is the stable of 2024-02-03 only, so upstream's nightly of 2026-12-27, kept as this repository's release asset (docs/wezterm-nightly.md), unpacked per user with no administrator"
     }
