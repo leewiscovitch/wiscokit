@@ -220,7 +220,9 @@ Describe 'chezmoi init asks only what the profile leaves open' {
 Describe 'non-interactive shells are untouched' -Skip:(-not $IsLinux) {
     BeforeAll {
         function script:Shell([string]$H, [string[]]$A, [string[]]$Env = @()) {
-            $out = & env -i "HOME=$H" 'PATH=/usr/bin:/bin' 'TERM=dumb' @Env bash @A 2>&1
+            # stdout, then stderr: one stream of both would interleave by timing, and the two runs must compare
+            $e = Join-Path $script:tmp "stderr-$([guid]::NewGuid())"
+            $out = @(& env -i "HOME=$H" 'PATH=/usr/bin:/bin' 'TERM=dumb' @Env bash @A 2>$e) + @(Get-Content -LiteralPath $e)
             (($out | Where-Object { $_ -notmatch 'terminal process group|no job control' }) -join "`n").Replace($H, '~')
         }
         $script:with = NewHome 'foreign-blocks'; $script:without = NewHome 'foreign-blocks'
