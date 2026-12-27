@@ -22,12 +22,11 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply leewiscovit
 ```
 
 - It installs chezmoi into `~/.local/bin`, clones the kit and asks two questions. **profile**: type `default`
-  (on a machine of your own; `work` and `homelab` are in [docs/install.md](docs/install.md), they ask your git
-  name and email too). **desktop**: `true` on a machine with a screen (WezTerm, VS Code, the font), `false` on a
-  server; type the word.
+  and Enter (on a machine of your own; `work` and `homelab` are in [docs/install.md](docs/install.md), they ask
+  your git name and email too). **desktop**: `true` on a machine with a screen (WezTerm, VS Code, the font),
+  `false` on a server; type the word.
 - Then it installs the tools (`sudo` asks for your password once) and writes the files: about 2 minutes.
-- Then open a new shell (`exec bash -l`): the prompt changes. Check: `kitx doctor`, every row `ok` or `off` (on a
-  small or busy VM `start pwsh` may read `stale`: its budget is for a real machine, [docs/shell.md](docs/shell.md)).
+- Then open a new shell (`exec bash -l`): the prompt changes. Check: `kitx doctor`, every row `ok` or `off`.
 
 **Windows 11**, two commands in PowerShell (not as administrator):
 
@@ -35,4 +34,22 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply leewiscovit
 winget configure -f https://raw.githubusercontent.com/leewiscovitch/wiscokit/main/packages/windows.dsc.yaml --accept-configuration-agreements
 chezmoi init --apply leewiscovitch/wiscokit
 ```
+
+- At the desktop, not over SSH (winget can't reach the Store from an SSH session).
+- **The first command** installs 14 tools (the list: [docs/packages.md](docs/packages.md)). On a new Windows 11
+  it first says `Configuration is not enabled`: run `winget configure --enable` once (a few minutes: it updates
+  App Installer from the Store), then the command again.
+- **Windows asks for consent (UAC) once per installer that installs for the whole machine** (WezTerm, Git,
+  Starship, fzf, fd, the font): answer Yes each time, soon (one left a few minutes may fail with
+  `1602`; run the command again and only the rest is installed). **A prompt may open behind the window:** a
+  shield flashing in the taskbar; click it. It ends with `Configuration successfully applied` (10 minutes on a
+  laptop; an hour on a small test VM, half of it prompts waiting behind the window).
+- **The second command in a new PowerShell window** (the old one doesn't know the new tools' paths). It asks
+  **profile**: press `d` for `default` (on Windows the first letter picks it at once; type nothing more). Then it
+  writes the files: a minute.
+- Then open WezTerm from the Start menu: the prompt is the kit's. Check: `kitx doctor`, every row `ok` or `off`.
+
+On a small or busy VM `kitx doctor`'s `start pwsh` may read `stale` (seen: 517 ms on Linux, 939 ms on Windows, on
+2-core test VMs): its budget is for a real machine ([docs/shell.md](docs/shell.md)). More on what the kit writes,
+the profiles and the way back: [docs/install.md](docs/install.md).
 
