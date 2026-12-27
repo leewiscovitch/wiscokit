@@ -1,8 +1,8 @@
 # Installing the kit on a machine
 
 What the kit writes into a home directory, the values that switch it, how a site sets a machine up first, how to
-check it and how to take it out again. The two commands that do all of this for a person are Task 7's; until then
-this page is the way in, by hand.
+check it and how to take it out again. A person's way in is the README's "Set up a machine" (one command on
+Linux, two on Windows); this page is the same by hand, and what a site does first.
 
 ## By hand, today
 
@@ -76,7 +76,7 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | `~/.local/share/wiscokit/ps/keys.generated.ps1` | whole file, generated from `keys/psreadline.json` ([keyboard-first.md](keyboard-first.md)) | `skip` has `powershell` |
 | `~/.config/wezterm/wezterm.lua`, `keys.lua` | whole files (WezTerm, [terminal.md](terminal.md)); `keys.lua` generated from `keys/wezterm.json` | `desktop = false` |
 | VS Code's `keybindings.json` (`%APPDATA%\Code\User\`, `~/.config/Code/User/`) | whole file, generated from `keys/vscode.json`; a file with keys of its own is first kept as `keybindings.json.wiscokit-<UTC time>.bak` | `desktop = false`; no `pwsh` |
-| VS Code's `settings.json` (the same folder) | the kit's settings merged in (`home/.chezmoidata/vscode-settings.json`): each replaced in place or added after the last; comments and every other setting stay; a file that isn't JSON stops the apply with a line and is left as it is | `desktop = false`; no `pwsh` |
+| VS Code's `settings.json` (the same folder) | the kit's settings merged in (`home/.chezmoidata/vscode-settings.json`, and `remote.SSH.defaultExtensions`: the ids of `packages/vscode-extensions.json` whose `where` is `workspace`, [vscode-remote.md](vscode-remote.md)): each replaced in place or added after the last; comments and every other setting stay; a file that isn't JSON stops the apply with a line and is left as it is | `desktop = false`; no `pwsh` |
 | `~/.config/wiscokit/steps.json` | never by the apply: `kitx keys step` writes it (where each app's cheat sheet is) | until run |
 | `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` | whole file: one profile "PowerShell (kit)" and one scheme | not Windows; `desktop = false` |
 | Windows Terminal's `settings.json` | never by the apply: `kitx wt-actions` adds one action and its key, a backup beside it ([terminal.md](terminal.md)) | until run by hand |
@@ -223,3 +223,18 @@ chezmoi 2.75.0, Windows PowerShell 5.1 present.
 - `kitx doctor`: every row `ok` (the patterns `off`); the kit added 144 ms to pwsh's start (the profile and the
   guard alone).
 - `pwsh tests/run.ps1`: 85 passed, 14 skipped (the bash-only ones), the analyzer clean.
+
+**The first run as a stranger** (2026-12-26 and 27, Task 7): only `README.md` open, the commands typed as written,
+on fresh machines.
+
+- Linux, an Ubuntu 26.04 cloud image (2 cores, 2 GiB): three passes, each on a new machine. Pass 1 met two
+  questions the page didn't explain (profile, desktop) and a commit hook missing in the clone; pass 2 met apt's
+  lock, held by the image's own first-boot upgrade (`Unable to acquire the dpkg frontend lock`). Both fixed (the
+  README's two answers; the apply now sets the clone's hook; apt waits up to 10 minutes for the lock,
+  [packages.md](packages.md)). Pass 3 needed nothing else: about a minute, `kitx doctor` every row `ok` or `off`
+  but `start pwsh` (517 ms against 300 on that small VM).
+- Windows 11 (build 26300, 2 cores, a fresh clone): `winget configure` said `Configuration is not enabled`
+  (`--enable`: about 7 minutes); then all 14 tools in an hour, six consent prompts, some behind the window;
+  `chezmoi` not found in the same window (a new one found it); the profile question takes `d` at once. All on the
+  README now. `kitx doctor` every row `ok` or `off` but `start pwsh` (939 ms against 800).
+- The VS Code side, on the same Windows to the Linux machine: [vscode-remote.md](vscode-remote.md).

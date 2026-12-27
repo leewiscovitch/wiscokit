@@ -53,3 +53,11 @@ On a small or busy VM `kitx doctor`'s `start pwsh` may read `stale` (seen: 517 m
 2-core test VMs): its budget is for a real machine ([docs/shell.md](docs/shell.md)). More on what the kit writes,
 the profiles and the way back: [docs/install.md](docs/install.md).
 
+
+## VS Code on another machine
+
+`kitx pkg vscode` installs the kit's VS Code extensions (Remote-SSH, Claude Code and the languages). The hosts
+are `~/.ssh/config`'s (a file per host in `~/.ssh/config.d/`); on Windows the ssh-agent service is started once, as
+administrator. The kit tells Remote-SSH to install its workspace extensions on each host. All of it, as seen:
+[docs/vscode-remote.md](docs/vscode-remote.md); Claude Code in the editor and on a host:
+[docs/claude-code-vscode.md](docs/claude-code-vscode.md).

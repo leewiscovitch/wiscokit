@@ -118,7 +118,7 @@ The name to write is `JetBrainsMono Nerd Font Mono`; Windows' font list shows th
 |---|---|---|
 | WezTerm | `config.font` (the kit) | JetBrains Mono's shapes: the dotted zero, the curled l |
 | Windows Terminal | the profile's `font.face` (the kit) | the same, with ligatures (`->` `!=` `==` `=>` joined), no warning about a missing font |
-| VS Code | `"terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono"` in `settings.json` (by hand until Task 7) | the same shapes; VS Code's terminal draws no ligatures by default |
+| VS Code | `"terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono"` in `settings.json` (the kit, merged) | the same shapes; VS Code's terminal draws no ligatures by default |
 
 The Nerd build carries the symbols Starship's prompt uses (the branch mark). WezTerm also bundles Nerd symbols
 as a fallback, so in WezTerm any font shows them; Windows Terminal and VS Code need the Nerd font for them.
