@@ -1,5 +1,6 @@
 {{- /* VS Code's two files: keybindings.json whole (the kit's keys, generated from keys/vscode.json) and the kit's
-       keys of settings.json (home/.chezmoidata/vscode-settings.json; `{font}` is terminal_font) merged, every other
+       keys of settings.json (home/.chezmoidata/vscode-settings.json; `{font}` is terminal_font; remote.SSH.defaultExtensions
+       from packages/vscode-extensions.json, the ids whose `where` is workspace) merged, every other
        key and comment kept. Not chezmoi targets: settings.json is VS Code's own file too. The folder is the home's
        (AppData\Roaming\Code\User on Windows, ~/.config/Code/User elsewhere). A run_onchange script: it runs again
        when its text, the keys and settings in it included, changes. Empty (not run) with desktop off or no pwsh. */ -}}
@@ -20,6 +21,11 @@ $keys = @'
 $settings = @'
 {{ .kit_vscode_settings | toJson | replace "{font}" $kit.terminal_font }}
 '@ | ConvertFrom-Json -AsHashtable
+# Remote-SSH installs these on every host it connects to: the list's extensions that run beside the files.
+$exts = @'
+{{ include (joinPath .chezmoi.workingTree "packages" "vscode-extensions.json") }}
+'@ | ConvertFrom-Json
+$settings['remote.SSH.defaultExtensions'] = @($exts.extensions | Where-Object where -EQ 'workspace' | ForEach-Object id)
 $null = New-Item -ItemType Directory -Force $dir
 
 # keybindings.json: the kit's whole file; one that isn't the kit's is kept beside it first.

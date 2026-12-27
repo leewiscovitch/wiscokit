@@ -313,6 +313,18 @@ Describe 'VS Code''s two files, applied' {
         $s | Should -Match '"terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono"'
         $s | Should -Match "`"editor.fontFamily`": `"'JetBrainsMono Nerd Font Mono', monospace`""
     }
+    It 'gives Remote-SSH the list''s workspace extensions to install on every host' {
+        if (-not $script:cz) { Set-ItResult -Skipped -Because 'no chezmoi here'; return }
+        $h = NewDir
+        $r = Apply $h
+        $r.Code | Should -Be 0 -Because $r.Out
+        $s = Get-Content -Raw (Join-Path (UserDir $h) 'settings.json') | ConvertFrom-Json -AsHashtable
+        $want = @((Get-Content -Raw (Join-Path $script:root 'packages/vscode-extensions.json') | ConvertFrom-Json).extensions |
+            Where-Object where -EQ 'workspace' | ForEach-Object id)
+        $want.Count | Should -BeGreaterThan 0
+        @($s['remote.SSH.defaultExtensions']) | Should -Be $want
+        @($s['remote.SSH.defaultExtensions']) | Should -Not -Contain 'ms-vscode-remote.remote-ssh'
+    }
     It 'keeps a keybindings.json of one''s own beside it first' {
         if (-not $script:cz) { Set-ItResult -Skipped -Because 'no chezmoi here'; return }
         $h = NewDir; $u = UserDir $h; New-Item -ItemType Directory -Force $u | Out-Null
