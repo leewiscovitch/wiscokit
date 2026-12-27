@@ -114,7 +114,7 @@ Describe 'WezTerm' {
         if (-not $script:wez) { Set-ItResult -Skipped -Because 'no WezTerm here (KIT_WEZTERM or the PATH)'; return }
         $r = ShowKeys $script:wh
         $r.Code | Should -Be 0
-        $r.Out | Should -Match "Leader: Char\('a'\) CTRL 1\.5s"
+        $r.Out | Should -Match "Leader: (Char\('a'\) CTRL|CTRL Char\('a'\)) 1\.5s"
         foreach ($b in $script:bindings) {
             $r.Out | Should -Match "(?m)^\s*$($b.Mods)\s+$($b.Key)\s+->\s+$($b.Action)" -Because "$($b.Mods) $($b.Key)"
         }
@@ -127,7 +127,7 @@ Describe 'WezTerm' {
             $r = ShowKeys $script:wh
             $r.Out | Should -Match "(?m)^\s*LEADER\s+q\s+->\s+QuitApplication"
             Set-Content $site "return { { label = 'a host', args = { 'ssh', 'example' } } }"
-            (ShowKeys $script:wh).Out | Should -Match "Leader: Char\('a'\) CTRL 1\.5s"
+            (ShowKeys $script:wh).Out | Should -Match "Leader: (Char\('a'\) CTRL|CTRL Char\('a'\)) 1\.5s"
         } finally { Remove-Item -Force $site -ErrorAction SilentlyContinue }
     }
     It 'still loads, with its own keys, when site.lua is broken' {
@@ -135,7 +135,7 @@ Describe 'WezTerm' {
         $site = Join-Path $script:wdir 'site.lua'
         try {
             Set-Content $site 'return {'
-            (ShowKeys $script:wh).Out | Should -Match "Leader: Char\('a'\) CTRL 1\.5s"
+            (ShowKeys $script:wh).Out | Should -Match "Leader: (Char\('a'\) CTRL|CTRL Char\('a'\)) 1\.5s"
         } finally { Remove-Item -Force $site -ErrorAction SilentlyContinue }
     }
     It 'parses (luac -p) where WezTerm is not' {

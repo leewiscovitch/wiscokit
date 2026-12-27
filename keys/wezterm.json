@@ -295,10 +295,10 @@
     {
       "id": "wezterm.copy-mode-copy",
       "keys": "y",
-      "does": "Copy the selection and leave copy mode",
+      "does": "Copy the selection and leave copy mode (at the bottom)",
       "group": "Copying",
       "step": 3,
-      "default": "Multiple([CopyTo(ClipboardAndPrimarySelection), CopyMode(Close)])"
+      "default": "Multiple([CopyTo(ClipboardAndPrimarySelection), Multiple([ScrollToBottom, CopyMode(Close)])])"
     },
     {
       "id": "wezterm.copy-mode-leave",
@@ -338,7 +338,7 @@
       "does": "Scroll up a page",
       "group": "Scrollback",
       "step": 3,
-      "default": "ScrollByPage(NotNan(-1.0))"
+      "default": "ScrollByPage(-1.0)"
     },
     {
       "id": "wezterm.page-down",
@@ -346,7 +346,7 @@
       "does": "Scroll down a page",
       "group": "Scrollback",
       "step": 3,
-      "default": "ScrollByPage(NotNan(1.0))"
+      "default": "ScrollByPage(1.0)"
     },
     {
       "id": "wezterm.clear-scrollback",

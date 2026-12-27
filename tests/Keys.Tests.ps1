@@ -197,7 +197,7 @@ Describe 'the defaults, held to the apps' {
             if ($IsWindows) { $env:USERPROFILE = $h }
             $out = (& $script:wez show-keys 2>&1) -join "`n"
         } finally { foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } }
-        $out | Should -Match "Leader: Char\('a'\) CTRL 1\.5s"
+        $out | Should -Match "Leader: (Char\('a'\) CTRL|CTRL Char\('a'\)) 1\.5s"
         $order = 'SHIFT', 'ALT', 'CTRL', 'SUPER', 'LEADER'
         foreach ($e in (Get-KitKeys wezterm).entries) {
             $c = ConvertTo-KitChord (Get-KitEntryChord $e $script:sys) wezterm

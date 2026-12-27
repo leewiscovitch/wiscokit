@@ -55,7 +55,7 @@ The leader is **Ctrl+A**: press it, let go, then the next key within 1.5 s.
 | 2 | `Ctrl+Shift+V` | Paste |  |
 | 3 | `Leader [` | Start copy mode: move and select with the keys | kit |
 | 3 | `v` | Start selecting, in copy mode |  |
-| 3 | `y` | Copy the selection and leave copy mode |  |
+| 3 | `y` | Copy the selection and leave copy mode (at the bottom) |  |
 | 3 | `Esc` | Leave copy mode |  |
 | 4 | `Ctrl+Shift+Space` | Pick text on the screen by hints (paths, hashes) |  |
 | 5 | `Ctrl+Shift+U` | Pick a character or an emoji by its name |  |
