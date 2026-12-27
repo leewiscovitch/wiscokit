@@ -24,7 +24,7 @@ function Copy-KitUrl {
     } else {
         $p = $Url -replace '^file://', ''
         if (-not (Test-Path -LiteralPath $p)) { throw "download ${Url}: no such file" }
-        Copy-Item -LiteralPath $p $OutFile
+        try { Copy-Item -LiteralPath $p $OutFile -ErrorAction Stop } catch { throw "download ${Url}: $($_.Exception.Message)" }
     }
 }
 
@@ -141,7 +141,7 @@ function Install-KitWinRelease {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) "wiscokit-$n-$([guid]::NewGuid())"
     $null = New-Item -ItemType Directory $tmp
     try {
-        $zip = Join-Path $tmp ($Tool.url -split '/')[-1]
+        $zip = Join-Path $tmp ($Tool.url -split '[/\\]')[-1]
         try { Copy-KitUrl $Tool.url $zip } catch { return "${n}: couldn't: $($_.Exception.Message)" }
         $got = Get-KitSha256 $zip
         if ($got -ne $Tool.sha256) { return "${n}: couldn't: the download's sha256 is $got, the pin says $($Tool.sha256)" }
