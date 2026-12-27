@@ -1,11 +1,13 @@
 {{- /* The PowerShell profiles are not chezmoi targets (their folder moves with Documents): this template asks each
        PowerShell present for $PROFILE.CurrentUserAllHosts and the script keeps the kit's block there. A
        run_onchange script runs again when its text changes: the paths and the blocks are in the text, so a moved
-       Documents folder or new block lines run it again. Empty (not run) with `skip` powershell or no pwsh yet. */ -}}
+       Documents folder or new block lines run it again. Empty (not run) with `skip` powershell or no pwsh yet.
+       With `sign` on, pwsh's block loads the signed copies (ps-signed/); an edit takes a signature off the profile
+       first and says it needs signing again (kitx sign --profile). */ -}}
 {{- $kit := includeTemplate "check-data" . | fromJson -}}
 {{- if and (not (has "powershell" $kit.skip)) (lookPath "pwsh") -}}
 {{-   $q := "$PROFILE.CurrentUserAllHosts" -}}
-{{-   $targets := list (dict "shell" "pwsh" "path" (output "pwsh" "-NoLogo" "-NoProfile" "-NonInteractive" "-Command" $q | trim) "lines" .kit_blocks.pwsh) -}}
+{{-   $targets := list (dict "shell" "pwsh" "path" (output "pwsh" "-NoLogo" "-NoProfile" "-NonInteractive" "-Command" $q | trim) "lines" (ternary .kit_blocks.pwsh_signed .kit_blocks.pwsh $kit.sign)) -}}
 {{-   if and (eq .chezmoi.os "windows") (lookPath "powershell.exe") -}}
 {{-     $targets = append $targets (dict "shell" "powershell.exe" "path" (output "powershell.exe" "-NoLogo" "-NoProfile" "-NonInteractive" "-Command" $q | trim) "lines" .kit_blocks.powershell) -}}
 {{-   end -}}
@@ -18,6 +20,6 @@ $targets = @'
 '@ | ConvertFrom-Json
 foreach ($t in $targets) {
     if (-not $t.path) { [Console]::Error.WriteLine("wiscokit: find the profile: $($t.shell) gave no path"); exit 1 }
-    if (Set-KitBlock -Path $t.path -Lines ([string[]]$t.lines)) { "wiscokit: the kit's block is in $($t.path)" }
+    Set-KitProfileBlock -Path $t.path -Lines ([string[]]$t.lines)
 }
 {{- end }}

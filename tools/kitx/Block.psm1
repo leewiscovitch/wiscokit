@@ -150,4 +150,55 @@ function Test-KitBlock {
     [pscustomobject]@{ State = 'ok'; Detail = $Path }
 }
 
-Export-ModuleMember -Function Set-KitBlock, Get-KitBlock, Remove-KitBlock, Test-KitBlock, Read-KitText, Write-KitText
+function Test-KitSignatureBlock {
+    # $true when the file ends in an Authenticode signature block (`# SIG # Begin signature block` .. its end mark).
+    [OutputType([bool])]
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    $null -ne (Find-KitSignature (Read-KitText $Path).Text)
+}
+
+function Find-KitSignature([string]$Text) {
+    # Where the signature block starts, with the empty line Set-AuthenticodeSignature puts before it; $null when the
+    # text doesn't end in one.
+    $m = [regex]::Match($Text, '(?m)^# SIG # Begin signature block\r?$(?![\s\S]*^# SIG # Begin signature block)')
+    if (-not $m.Success) { return $null }
+    if ($Text.Substring($m.Index) -notmatch '(?m)^# SIG # End signature block\r?\n?\s*\z') { return $null }
+    $at = $m.Index
+    $pre = $Text.Substring(0, $at)
+    if ($pre.EndsWith("`n`r`n") -or $pre.EndsWith("`r`n`r`n")) { $at -= 2 }
+    elseif ($pre.EndsWith("`n`n")) { $at -= 1 }
+    $at
+}
+
+function Remove-KitSignature {
+    # Takes the signature block at the end of the file out (and the empty line signing put before it); returns $true
+    # when the file changed. The encoding and the line ends of the rest are kept.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    $f = Read-KitText $Path
+    $at = Find-KitSignature $f.Text
+    if ($null -eq $at) { return $false }
+    Write-KitText $f $Path $f.Text.Substring(0, $at)
+}
+
+function Set-KitProfileBlock {
+    # The profile script's step: the kit's block into a profile. An edit breaks a signature on it, so a signature
+    # is taken off first, and a line says the profile needs signing again. The lines to print; none when the block
+    # is already as wanted (the signature then stays).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$Lines)
+    if ((Test-KitBlock -Path $Path -Lines $Lines).State -eq 'ok') { return }
+    $out = [Collections.Generic.List[string]]::new()
+    if (Remove-KitSignature -Path $Path) { $out.Add("wiscokit: took the signature off $Path to edit the kit's block: sign it again (kitx sign --profile)") }
+    if (Set-KitBlock -Path $Path -Lines $Lines) { $out.Add("wiscokit: the kit's block is in $Path") }
+    $out.ToArray()
+}
+
+Export-ModuleMember -Function Set-KitBlock, Get-KitBlock, Remove-KitBlock, Test-KitBlock, Read-KitText, Write-KitText,
+    Test-KitSignatureBlock, Remove-KitSignature, Set-KitProfileBlock

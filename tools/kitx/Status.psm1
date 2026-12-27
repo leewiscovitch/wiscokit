@@ -4,6 +4,7 @@ Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Doctor.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Sign.psm1')
 
 $script:Here = @{ 'A' = 'made here since the kit last wrote it'; 'D' = 'deleted here since the kit last wrote it'; 'M' = 'changed here since the kit last wrote it' }
 $script:Kit = @{ 'A' = 'the next apply adds it'; 'D' = 'the next apply deletes it'; 'M' = 'the next apply changes it (chezmoi diff shows how)'; 'R' = 'the next apply runs this script' }
@@ -37,7 +38,7 @@ function Get-KitStatusLine {
     $eff = Get-KitEffectiveData
     if ($eff.Data -and ($eff.Data.skip -notcontains 'powershell')) {
         $blocks = (Get-Content -Raw (Join-Path (Get-KitRoot) 'home/.chezmoidata/blocks.json') | ConvertFrom-Json).kit_blocks
-        $shells = @(@{ Shell = 'pwsh'; Lines = $blocks.pwsh })
+        $shells = @(@{ Shell = 'pwsh'; Lines = (Get-KitPwshBlockLine -Blocks $blocks -Sign ([bool]$eff.Data.sign)) })
         if ($IsWindows) { $shells += @{ Shell = 'powershell.exe'; Lines = $blocks.powershell } }
         foreach ($sh in $shells) {
             if (-not (Get-Command $sh.Shell -ErrorAction SilentlyContinue)) { continue }

@@ -3,6 +3,7 @@ Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Pkg.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Sign.psm1')
 
 function ConvertTo-KitRow([string]$Name, [string]$State, [string]$Detail) {
     [pscustomobject]@{ Name = $Name; State = $State; Detail = $Detail }
@@ -78,6 +79,37 @@ function Get-KitSecretsRow {
     }
 }
 
+function Get-KitPolicyRow {
+    # The execution policy per scope and the one in force (information: the kit doesn't set it). Off on Linux.
+    if (-not $IsWindows) { return (ConvertTo-KitRow 'policy' 'off' "execution policies are Windows's") }
+    $list = @(Get-ExecutionPolicy -List | Where-Object { $_.ExecutionPolicy.ToString() -ne 'Undefined' } | ForEach-Object { "$($_.Scope) $($_.ExecutionPolicy)" })
+    $set = if ($list.Count) { $list -join ', ' } else { 'every scope Undefined' }
+    ConvertTo-KitRow 'policy' 'ok' "$(Get-ExecutionPolicy) in force ($set)"
+}
+
+function Get-KitSignRow {
+    # The policy row, then with sign on: the signed copies against their sources, and each profile's signature.
+    param([hashtable]$Data)
+    Get-KitPolicyRow
+    if (-not ($Data.ContainsKey('sign') -and $Data.sign)) { return (ConvertTo-KitRow 'sign' 'off' 'sign is off') }
+    if (-not $IsWindows) { return (ConvertTo-KitRow 'sign' 'off' "sign is on, but signatures are Windows's") }
+    $dir = Get-KitSignDir
+    try { $p = @(Test-KitSigned -Source $dir.Source -Dest $dir.Dest) } catch { return (ConvertTo-KitRow 'sign' 'stale' $_.Exception.Message) }
+    $bad = @($p | Where-Object Kind -ne 'untrusted')
+    if ($bad.Count) { ConvertTo-KitRow 'sign' 'stale' "$($bad.Count) copy problem(s), first: $($bad[0].Line)" }
+    elseif ($p.Count) { ConvertTo-KitRow 'sign' 'stale' $p[0].Line }
+    else { ConvertTo-KitRow 'sign' 'ok' "the signed copies in $($dir.Dest) are current" }
+    foreach ($sh in 'pwsh', 'powershell.exe') {
+        if (-not (Get-Command $sh -CommandType Application -ErrorAction SilentlyContinue)) { continue }
+        $path = Get-KitProfilePath $sh
+        if (-not $path -or -not (Test-Path -LiteralPath $path)) { continue }
+        $q = Test-KitProfileSigned $path
+        if (-not $q) { ConvertTo-KitRow "signed $sh profile" 'ok' $path }
+        elseif ($q.Kind -eq 'unsigned') { ConvertTo-KitRow "signed $sh profile" 'missing' $q.Line }
+        else { ConvertTo-KitRow "signed $sh profile" 'stale' $q.Line }
+    }
+}
+
 function Get-KitDoctorRow {
     # Every row; callers print them and exit 1 when one is missing or stale.
     [CmdletBinding()]
@@ -110,7 +142,7 @@ function Get-KitDoctorRow {
         $s = Test-KitBlock -Path $w.Path -Lines ([string[]]$w.Lines)
         $rows.Add((ConvertTo-KitRow $w.Name $s.State $s.Detail))
     }
-    $shells = @(@{ Shell = 'pwsh'; Lines = $blocks.pwsh })
+    $shells = @(@{ Shell = 'pwsh'; Lines = (Get-KitPwshBlockLine -Blocks $blocks -Sign ([bool]$d.sign)) })
     if ($IsWindows) { $shells += @{ Shell = 'powershell.exe'; Lines = $blocks.powershell } }
     foreach ($sh in $shells) {
         $name = "block $($sh.Shell) profile"
@@ -136,6 +168,7 @@ function Get-KitDoctorRow {
 
     foreach ($r in Get-KitToolRow -Data $d) { $rows.Add($r) }
     $rows.Add((Get-KitSecretsRow -Data $d))
+    foreach ($r in Get-KitSignRow -Data $d) { $rows.Add($r) }
 
     $starts = @()
     if (-not $IsWindows -and ($d.skip -notcontains 'bash') -and (Get-Command bash -ErrorAction SilentlyContinue)) {
@@ -153,4 +186,4 @@ function Get-KitDoctorRow {
     $rows
 }
 
-Export-ModuleMember -Function Get-KitDoctorRow, Get-KitSecretsRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart
+Export-ModuleMember -Function Get-KitDoctorRow, Get-KitSecretsRow, Get-KitSignRow, Get-KitPolicyRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart

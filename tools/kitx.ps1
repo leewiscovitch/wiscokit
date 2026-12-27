@@ -9,6 +9,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Keys.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Sign.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
@@ -18,6 +19,7 @@ usage: kitx <command> [args]
   pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
   wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
   keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
+  sign [--thumbprint <t>] [--timestamp <url>] [--dry] | --profile [--yes] | --check   signed copies (docs/signing.md)
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -193,6 +195,68 @@ function Invoke-KeysCommand([string[]]$Argv) {
     }
 }
 
+function Invoke-SignCommand([string[]]$Argv) {
+    $use = 'usage: kitx sign [--thumbprint <t>] [--timestamp <url>] [--dry] | kitx sign --profile [--yes] [--thumbprint <t>] [--timestamp <url>] | kitx sign --check'
+    $thumb = $null; $ts = $null; $dry = $false; $prof = $false; $yes = $false; $check = $false
+    for ($i = 0; $i -lt $Argv.Count; $i++) {
+        switch ($Argv[$i]) {
+            { $_ -in '--help', '-h' } { $use; exit 0 }
+            '--dry' { $dry = $true }
+            '--profile' { $prof = $true }
+            '--yes' { $yes = $true }
+            '--check' { $check = $true }
+            { $_ -in '--thumbprint', '--timestamp' } {
+                if ($i + 1 -ge $Argv.Count) { Stop-Kit 'sign' "$($Argv[$i]) needs a value" 2 }
+                if ($Argv[$i] -eq '--thumbprint') { $thumb = $Argv[++$i].ToUpperInvariant() } else { $ts = $Argv[++$i] }
+            }
+            default { Stop-Kit 'sign' "no option '$($Argv[$i])' ($use)" 2 }
+        }
+    }
+    if ($check -and ($prof -or $dry -or $yes -or $thumb -or $ts)) { Stop-Kit 'sign' "--check takes no other option ($use)" 2 }
+    if ($yes -and -not $prof) { Stop-Kit 'sign' "--yes goes with --profile ($use)" 2 }
+    if ($prof -and $dry) { Stop-Kit 'sign' "--dry is for the copies; --profile says what it vouches for before it asks ($use)" 2 }
+    $dir = Get-KitSignDir
+    $profiles = @(if ($IsWindows) {
+            foreach ($sh in 'pwsh', 'powershell.exe') {
+                if (Get-Command $sh -CommandType Application -ErrorAction SilentlyContinue) {
+                    $p = Get-KitProfilePath $sh
+                    if ($p -and (Test-Path -LiteralPath $p)) { $p }
+                }
+            }
+        })
+    if ($check) {
+        if (-not $IsWindows) { 'nothing to check: execution policies and signatures are Windows''s'; exit 0 }
+        try { $problems = @(Test-KitSigned -Source $dir.Source -Dest $dir.Dest) + @(foreach ($p in $profiles) { Test-KitProfileSigned $p }) }
+        catch { Stop-Kit 'check the signatures' $_.Exception.Message 1 }
+        foreach ($p in $problems) { if ($p.Kind -eq 'untrusted') { "note: $($p.Line)" } else { $p.Line } }
+        if (@($problems | Where-Object Kind -ne 'untrusted').Count) { exit 1 }
+        if (-not $problems.Count) { 'every signed copy is current, and the profiles are signed' }
+        exit 0
+    }
+    try { $cert = Get-KitSignCert -Thumbprint $thumb } catch { Stop-Kit 'sign' $_.Exception.Message 1 }
+    if ($prof) {
+        if (-not $profiles.Count) { Stop-Kit 'sign the profile' 'no profile file to sign' 1 }
+        foreach ($p in $profiles) {
+            "Signing $p vouches for all of it, signed by $($cert.Subject):"
+            foreach ($l in Get-KitVouch $p) { "  $l" }
+        }
+        if (-not $yes) {
+            if ([Console]::IsInputRedirected) { Stop-Kit 'sign the profile' 'no one to answer the question: --yes signs without it' 2 }
+            $a = Read-Host 'Sign it? [y/N]'
+            if ($a -notmatch '^(y|yes)$') { 'not signed'; exit 0 }
+        }
+        foreach ($p in $profiles) {
+            try { Invoke-KitSignProfile -Path $p -Certificate $cert -Timestamp $ts } catch { Stop-Kit 'sign the profile' $_.Exception.Message 1 }
+            "signed $p"
+        }
+        exit 0
+    }
+    try { $lines = @(Invoke-KitSign -Source $dir.Source -Dest $dir.Dest -Certificate $cert -Timestamp $ts -Dry:$dry) }
+    catch { Stop-Kit 'sign' $_.Exception.Message 1 }
+    if (-not $lines.Count) { "nothing to sign: every copy in $($dir.Dest) is current" } else { $lines }
+    exit 0
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
@@ -201,5 +265,6 @@ switch ($Command) {
     'pkg' { Invoke-PkgCommand $Rest }
     'wt-actions' { Invoke-WtActionsCommand $Rest }
     'keys' { Invoke-KeysCommand $Rest }
+    'sign' { Invoke-SignCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }
