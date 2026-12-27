@@ -1,4 +1,5 @@
-# The kit's packages for `winget configure -f`.
+# The kit's packages for `winget configure -f`. WezTerm is not here: the kit's own build of it is in
+# packages/windows.json (kitx pkg and the apply install it; docs/wezterm-nightly.md).
 # The DSC v3 form, as winget's own tests write it (the only DSC v3 schema winget knows, its "0.3").
 $schema: https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/2023/08/config/document.json
 metadata:
@@ -10,12 +11,6 @@ resources:
     # the shell the kit's tools and profile need (7, not Windows PowerShell 5.1)
     properties:
       id: Microsoft.PowerShell
-      source: winget
-  - name: WezTerm
-    type: Microsoft.WinGet/Package
-    # the terminal
-    properties:
-      id: wez.wezterm
       source: winget
   - name: Git
     type: Microsoft.WinGet/Package

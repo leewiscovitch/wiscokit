@@ -39,7 +39,7 @@ chezmoi init --apply leewiscovitch/wiscokit
 - **The first command** installs 14 tools (the list: [docs/packages.md](docs/packages.md)). On a new Windows 11
   it first says `Configuration is not enabled`: run `winget configure --enable` once (a few minutes: it updates
   App Installer from the Store), then the command again.
-- **Windows asks for consent (UAC) once per installer that installs for the whole machine** (WezTerm, Git,
+- **Windows asks for consent (UAC) once per installer that installs for the whole machine** (Git,
   Starship, fzf, fd, the font): answer Yes each time, soon (one left a few minutes may fail with
   `1602`; run the command again and only the rest is installed). **A prompt may open behind the window:** a
   shield flashing in the taskbar; click it. It ends with `Configuration successfully applied` (10 minutes on a

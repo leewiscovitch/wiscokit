@@ -10,6 +10,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Keys.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Sign.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'WezTerm.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
@@ -20,6 +21,7 @@ usage: kitx <command> [args]
   wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
   keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
   sign [--thumbprint <t>] [--timestamp <url>] [--dry] | --profile [--yes] | --check   signed copies (docs/signing.md)
+  wezterm take <yyyy-mm-dd> [--dir <folder>]   the day's nightly checked, its pins printed (docs/wezterm-nightly.md)
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -110,6 +112,11 @@ function Invoke-PkgCommand {
         $files = @(Join-Path (Get-KitRoot) 'packages/windows.dsc.yaml')
         if ($d.ContainsKey('secrets') -and $d.secrets -eq 'bitwarden') { $files += Join-Path (Get-KitRoot) 'packages/windows-secrets.dsc.yaml' }
         Invoke-KitPkgWindows -Dry:$dry -Files $files | ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { $_ } }
+        # the kit's own releases (packages/windows.json): after winget, which brings what they need
+        $desktop = -not $d.ContainsKey('desktop') -or [bool]$d.desktop
+        $o = @{ Winget = (Get-KitWinget) }
+        Invoke-KitPkgWinRelease -Dry:$dry -Desktop $desktop -Path (Join-Path (Get-KitRoot) 'packages/windows.json') -Options $o |
+            ForEach-Object { if ($_ -is [int]) { if ($_ -ne 0) { $rc = $_ } } else { $_ } }
         exit $rc
     }
     $desktop = $d.ContainsKey('desktop') -and [bool]$d.desktop
@@ -257,6 +264,32 @@ function Invoke-SignCommand([string[]]$Argv) {
     exit 0
 }
 
+function Invoke-WezTermCommand([string[]]$Argv) {
+    $use = 'usage: kitx wezterm take <yyyy-mm-dd> [--dir <folder>]'
+    if ($Argv.Count -eq 0 -or $Argv[0] -in '--help', '-h') { $use; exit $(if ($Argv.Count) { 0 } else { 2 }) }
+    if ($Argv[0] -ne 'take') { Stop-Kit 'run wezterm' "no subcommand '$($Argv[0])' ($use)" 2 }
+    $date = $null; $out = $null
+    for ($i = 1; $i -lt $Argv.Count; $i++) {
+        switch ($Argv[$i]) {
+            '--dir' {
+                if ($i + 1 -ge $Argv.Count) { Stop-Kit 'take the nightly' '--dir needs a folder' 2 }
+                $out = $Argv[++$i]
+            }
+            default {
+                if ($Argv[$i].StartsWith('--') -or $date) { Stop-Kit 'take the nightly' "no option '$($Argv[$i])' ($use)" 2 }
+                $date = $Argv[$i]
+            }
+        }
+    }
+    if (-not $date) { Stop-Kit 'take the nightly' "the build's day is needed ($use)" 2 }
+    if ($date -notmatch '^\d{4}-\d{2}-\d{2}$') { Stop-Kit 'take the nightly' "the date is yyyy-mm-dd, not '$date'" 2 }
+    $p = @{ Date = $date }; if ($out) { $p.Out = $out }
+    if ($env:KIT_WEZTERM_API) { $p.Api = $env:KIT_WEZTERM_API }  # tests: a release's JSON on disk
+    try { $r = Invoke-KitWezTermTake @p } catch { Stop-Kit 'take the nightly' $_.Exception.Message 1 }
+    $r.Lines
+    exit 0
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
@@ -266,5 +299,6 @@ switch ($Command) {
     'wt-actions' { Invoke-WtActionsCommand $Rest }
     'keys' { Invoke-KeysCommand $Rest }
     'sign' { Invoke-SignCommand $Rest }
+    'wezterm' { Invoke-WezTermCommand $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }

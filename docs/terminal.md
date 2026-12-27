@@ -167,8 +167,8 @@ from winget, Windows Terminal 1.25.3551 from the Store:
 - A starship init kept from before a change to `kit.ps1` garbled the continuation prompt: the kept init code is now
   made again whenever `kit.ps1` changes ([shell.md](shell.md)).
 
-The tests (`tests/Terminal.Tests.ps1`) load the config in WezTerm itself where it is there (CI unpacks the pinned
-release on both runners) and check every binding through `show-keys`; render the fragment for two sets of data;
+The tests (`tests/Terminal.Tests.ps1`) load the config in WezTerm itself where it is there (CI unpacks the kit's pin,
+[wezterm-nightly.md](wezterm-nightly.md), on both runners) and check every binding through `show-keys`; render the fragment for two sets of data;
 refuse an unknown scheme; leave both out with `desktop = false`; and run `kitx wt-actions` on a copy of a fresh
 `settings.json` (with a comment of its own, CRLF): the add once, its backup, `--dry`, `--remove` back to the
 original, a file without the lists, a conflict, a missing file.

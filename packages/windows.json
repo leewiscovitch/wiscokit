@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "tools": [
+    {
+      "name": "wezterm",
+      "url": "https://github.com/leewiscovitch/wiscokit/releases/download/wezterm-20261223-231546-5bd1a6af/WezTerm-windows-nightly.zip",
+      "version": "20261223-231546-5bd1a6af",
+      "sha256": "7439fa51da1bc36369d811f1608a76bd32bc593f0f676ecd93c971b020a8d7f2",
+      "dir": "WezTerm-windows-20261223-231546-5bd1a6af",
+      "into": "WezTerm",
+      "exe": "wezterm-gui.exe",
+      "link": "WezTerm",
+      "path": true,
+      "replaces": "wez.wezterm",
+      "desktop": true,
+      "why": "the terminal; winget's wez.wezterm is the stable of 2024-02-03 only, so upstream's nightly of 2026-12-27, kept as this repository's release asset (docs/wezterm-nightly.md), unpacked per user with no administrator"
+    }
+  ]
+}

@@ -170,6 +170,11 @@ function Get-KitToolRow {
         # the first line with a digit (eza prints its description first), cut to 60 characters
         $v = "$(& $c.Source --version 2>$null | Where-Object { "$_" -match '\d' } | Select-Object -First 1)".Trim()
         if ($v.Length -gt 60) { $v = $v.Substring(0, 60) }
+        # a tool the kit holds to its pin: another build is a warning (kitx pkg moves it to the pin)
+        if ($t.PSObject.Properties['pin'] -and $t.pin -and $t.release -and $v -notmatch [regex]::Escape($t.release.version)) {
+            [pscustomobject]@{ Name = $name; State = 'warn'; Detail = "$v, the kit's pin is $($t.release.version): kitx pkg ($($c.Source))" }
+            continue
+        }
         [pscustomobject]@{ Name = $name; State = 'ok'; Detail = "$v ($($c.Source))" }
     }
 }
@@ -186,4 +191,4 @@ function Test-KitFont([string]$Prefix) {
     $null
 }
 
-Export-ModuleMember -Function Get-KitWingetId, Get-KitLinuxList, Invoke-KitPkgWindows, Invoke-KitPkgLinux, Invoke-KitPkgVscode, Get-KitToolRow, Test-KitFont, Read-KitJson
+Export-ModuleMember -Function Get-KitWingetId, Get-KitWinget, Get-KitLinuxList, Invoke-KitPkgWindows, Invoke-KitPkgLinux, Invoke-KitPkgVscode, Get-KitToolRow, Test-KitFont, Read-KitJson

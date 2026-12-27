@@ -10,7 +10,7 @@ with `skip = ["packages"]` in `[data.kit]`.
 | Tool | What the kit uses it for | Windows (winget id) | Linux |
 |---|---|---|---|
 | PowerShell 7 | `kitx`, the profile's block | `Microsoft.PowerShell` | Microsoft's `.deb`, pinned |
-| WezTerm | the terminal (desktop) | `wez.wezterm` | upstream's `.deb`, pinned (desktop only) |
+| WezTerm | the terminal (desktop) | the kit's own: a dated nightly's zip, per user (`packages/windows.json`) | the same nightly's `.deb`, the kit's release asset, pinned (desktop only) |
 | Git | git, and on Windows its ssh and bash | `Git.Git` | apt `git` |
 | chezmoi | applies the kit | `twpayne.chezmoi` | upstream's archive, pinned |
 | Starship | the prompt | `Starship.Starship` | apt `starship` |
@@ -37,6 +37,10 @@ by version and SHA-256 (read 2026-12-25):
   PowerShell, and Microsoft's repository has no Ubuntu interim release (26.10 has none), so the one `.deb` for
   both is pinned. (The plan allowed the repository as a special case; looked at, the `.deb` covers more.)
 - chezmoi, WezTerm, VS Code, the font and the Bitwarden CLI are in neither archive.
+- **WezTerm is a dated nightly kept as this repository's release** (upstream's stable is of 2024-02-03): both
+  systems' pins point at it; on Windows it is not winget's `wez.wezterm` but the kit's own step, `packages/windows.json`
+  (the apply and `kitx pkg` unpack it per user, no administrator). Why, the take and the way back:
+  [wezterm-nightly.md](wezterm-nightly.md).
 - The pins are amd64 builds. On another architecture the chezmoi script says so and installs nothing; install the
   tools by hand there.
 
@@ -66,6 +70,9 @@ winget configure -f $env:TEMP\wiscokit.dsc.yaml
 - At the end, `Some of the configuration was not applied successfully` when any unit failed. Run the same command
   again: what is installed is checked and left alone, only the rest is installed.
 - Check: `winget list --source winget` names each id, or `kitx doctor` (a row a tool).
+- WezTerm is not in this file: the first `chezmoi apply` installs it per user from `packages/windows.json`
+  ([wezterm-nightly.md](wezterm-nightly.md)), with no consent prompt, unless winget's stable `wez.wezterm` is there:
+  it is uninstalled first, and that asks once.
 
 ## Later runs: `kitx pkg`
 
@@ -80,6 +87,9 @@ kitx pkg vscode         # VS Code's extensions (packages/vscode-extensions.json)
   line a package: `ok`, `installed`, `couldn't: <cause>`. Where `winget configure` is switched off (a policy, or
   not enabled yet) it says `kitx: pkg: winget configure is off (<winget's words>): installing one package at a
   time` and runs `winget install --id <id> -e` for each missing one. It never enables configure by itself.
+- **Windows, then the kit's own releases** (`packages/windows.json`, today WezTerm): a line each, `ok`,
+  `installed <version>`, `would install <version>`, `couldn't: <cause>`, after winget's lines
+  ([wezterm-nightly.md](wezterm-nightly.md)).
 - **Run it at the desktop on Windows, not over SSH:** winget in an SSH session on a fresh machine couldn't open
   its source ("Data required by the source is missing", 0x8a15000f), so it lists nothing.
 - **Linux:** `kitx pkg` feeds the list made from `linux.json` to `tools/pkg-linux.sh`, the same program the chezmoi

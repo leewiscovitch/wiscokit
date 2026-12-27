@@ -1,4 +1,5 @@
-# kitx doctor: one row a thing the kit relies on (name, state ok/missing/off/stale, detail).
+# kitx doctor: one row a thing the kit relies on (name, state ok/missing/off/stale/warn, detail). A warn row
+# doesn't fail the exit code.
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')

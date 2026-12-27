@@ -164,9 +164,9 @@
       "name": "wezterm",
       "apt": null,
       "release": {
-        "url": "https://github.com/wezterm/wezterm/releases/download/20240203-110809-5046fc22/wezterm-20240203-110809-5046fc22.Ubuntu22.04.deb",
-        "version": "20240203-110809-5046fc22",
-        "sha256": "86358dab5794a4fb63f7c91dd68d4fdc3da58faad648a58fc77d2bd51c7b0686",
+        "url": "https://github.com/leewiscovitch/wiscokit/releases/download/wezterm-20261223-231546-5bd1a6af/wezterm-nightly.Ubuntu22.04.deb",
+        "version": "20261223-231546-5bd1a6af",
+        "sha256": "0cd3feab04f53b5afe748054bc50f604947b83a68efc3f5155218ecdf5193be2",
         "bin": "wezterm",
         "into": "deb"
       },
@@ -174,8 +174,9 @@
       "cmd": [
         "wezterm"
       ],
-      "winget": "wez.wezterm",
-      "why": "the terminal, on a desktop only; in neither archive; its last stable release (2024-02-03), upstream's .deb"
+      "winget": null,
+      "pin": true,
+      "why": "the terminal, on a desktop only; in neither archive; upstream's nightly of 2026-12-27 (its last stable is of 2024-02-03), kept as this repository's release asset (docs/wezterm-nightly.md); the 22.04 .deb runs on every Ubuntu and Debian the kit supports"
     },
     {
       "name": "code",

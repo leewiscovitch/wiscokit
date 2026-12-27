@@ -1,0 +1,18 @@
+{{- /* The kit's own Windows releases from packages/windows.json (today WezTerm's pinned nightly;
+       docs/wezterm-nightly.md), unpacked per user by tools/kitx/WezTerm.psm1, the same code as `kitx pkg`. It runs
+       again when the list changes (its sha256 is in the text). A run that couldn't install one exits 1, so chezmoi
+       doesn't record it and the next apply runs it again. Empty (not run) on Linux, with `skip` packages, or with
+       no pwsh yet. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and (eq .chezmoi.os "windows") (not (has "packages" $kit.skip)) (lookPath "pwsh") -}}
+{{-   $list := joinPath .chezmoi.workingTree "packages" "windows.json" -}}
+# wiscokit: the kit's own Windows releases (from home/.chezmoiscripts/run_onchange_after_releases.ps1.tmpl)
+# packages/windows.json sha256 {{ include $list | sha256sum }}
+Set-StrictMode -Version Latest
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Pkg.psm1" | replace "'" "''" }}'
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "WezTerm.psm1" | replace "'" "''" }}'
+$rc = 0
+Invoke-KitPkgWinRelease -Desktop ${{ $kit.desktop }} -Path '{{ $list | replace "'" "''" }}' -Options @{ Winget = (Get-KitWinget) } |
+    ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { "wiscokit: $_" } }
+exit $rc
+{{- end }}

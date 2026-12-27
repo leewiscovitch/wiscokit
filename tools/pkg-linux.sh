@@ -153,7 +153,10 @@ for line in $rel_lines; do
             log=$tmp/$name.log
             if ! $sudo_ env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$lock_wait" install -y -q "$file" >"$log" 2>&1; then
                 couldnt "$name" "apt-get: $(grep -E '^(E|W): ' "$log" | tail -1)"; continue
-            fi ;;
+            fi
+            # a package the new one conflicts with (the nightly and the stable WezTerm) is removed by apt: said
+            gone=$(awk '/^The following packages will be REMOVED:/ { on = 1; next } on && /^  / { printf "%s", $0; next } { on = 0 }' "$log" | tr -s ' ' | sed 's/^ //')
+            [ -z "$gone" ] || say "$name: removed $gone (the new package conflicts with it)" ;;
         fonts)
             unpack "$file" "$tmp/$name" || { couldnt "$name" "unpack ${url##*/}: not an archive the kit knows"; continue; }
             rm -rf "$target" && mkdir -p "$target" || { couldnt "$name" "make $target"; continue; }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leewiscovitch/wiscokit/packages/windows.schema.json",
+  "title": "The kit's own Windows releases (packages/windows.json): zips unpacked per user by kitx pkg and the apply",
+  "type": "object",
+  "required": ["v", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1 },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "url", "version", "sha256", "dir", "into", "exe", "link", "path", "replaces", "desktop", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "the same name as in linux.json" },
+          "url": { "type": "string", "pattern": "^https://.*\\.zip$" },
+          "version": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "dir": { "type": "string", "minLength": 1, "description": "the zip's folder that is the program" },
+          "into": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$", "description": "the folder under %LOCALAPPDATA%\\Programs" },
+          "exe": { "type": "string", "pattern": "\\.exe$", "description": "the program the Start menu link starts" },
+          "link": { "type": "string", "minLength": 1, "description": "the Start menu link's name" },
+          "path": { "type": "boolean", "description": "the folder goes on the user's PATH" },
+          "replaces": { "type": ["string", "null"], "description": "a winget id uninstalled first (it would conflict), or null" },
+          "desktop": { "type": "boolean" },
+          "why": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

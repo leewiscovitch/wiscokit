@@ -1,6 +1,7 @@
 # A stand-in for winget in tests (KIT_WINGET): the installed ids live in $env:FAKE_WINGET_STATE (one a line).
 # FAKE_WINGET_CONFIGURE: 'ok' installs every id of the file, 'policy' refuses as a policy does, 'off' as a fresh
-# machine does. FAKE_WINGET_FAIL: an id whose install fails.
+# machine does. FAKE_WINGET_FAIL: an id whose install (or uninstall) fails. FAKE_WINGET_DIR: the folder an
+# uninstall removes (the package's own place).
 $state = $env:FAKE_WINGET_STATE
 $have = @(if (Test-Path $state) { Get-Content $state | Where-Object { $_ } })
 switch ($args[0]) {
@@ -21,6 +22,18 @@ switch ($args[0]) {
                 exit 0
             }
         }
+    }
+    'list' {
+        $id = $args[[array]::IndexOf($args, '--id') + 1]
+        if ($id -in $have) { 'Name    Id    Version'; "Package $id 1.0"; exit 0 }
+        'No installed package found matching input criteria.'; exit -1978335212
+    }
+    'uninstall' {
+        $id = $args[[array]::IndexOf($args, '--id') + 1]
+        if ($id -eq $env:FAKE_WINGET_FAIL) { 'Uninstall failed with exit code: 1603'; exit -1978335226 }
+        Set-Content $state -Value @($have | Where-Object { $_ -ne $id })
+        if ($env:FAKE_WINGET_DIR) { Remove-Item -Recurse -Force $env:FAKE_WINGET_DIR -ErrorAction SilentlyContinue }
+        'Successfully uninstalled'; exit 0
     }
     'install' {
         $id = $args[[array]::IndexOf($args, '--id') + 1]
