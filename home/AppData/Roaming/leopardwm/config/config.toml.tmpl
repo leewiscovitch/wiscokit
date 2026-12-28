@@ -1,0 +1,19 @@
+{{- /* LeopardWM's config, whole (docs/leopardwm.md): the [hotkeys] from keys/leopardwm.json (kitx keys render), the
+       window rules from .chezmoidata/leopardwm.json, and with profile work also leopardwm-work.json's. Written only
+       with leopardwm = "on" (.chezmoiignore). */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- $rules := .kit_leopardwm.window_rules -}}
+{{- if eq $kit.profile "work" }}{{ $rules = concat $rules .kit_leopardwm_work.window_rules }}{{ end -}}
+# wiscokit: LeopardWM's config, made by chezmoi from the kit (keys/leopardwm.json, .chezmoidata/leopardwm*.json).
+# LeopardWM's Settings window writes this file too; the next chezmoi apply puts the kit's back (it shows the diff
+# first): a change to keep goes into the kit.
+
+[hotkeys]
+{{ includeTemplate "leopardwm-hotkeys.toml" . -}}
+{{- range $rules }}
+
+[[window_rules]]
+{{-   range $k, $v := . }}
+{{ $k }} = {{ $v | toJson }}
+{{-   end }}
+{{- end }}

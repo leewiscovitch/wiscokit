@@ -1,0 +1,247 @@
+{
+  "$schema": "./schema.json",
+  "v": 1,
+  "app": "leopardwm",
+  "name": "LeopardWM",
+  "match": {
+    "windows": {
+      "process": [
+        "leopardwm.exe"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "leopardwm.focus-left",
+      "keys": "Ctrl+Alt+H",
+      "does": "Focus the column on the left",
+      "group": "Focus",
+      "step": 1,
+      "bind": {
+        "action": "focus_left"
+      }
+    },
+    {
+      "id": "leopardwm.focus-right",
+      "keys": "Ctrl+Alt+L",
+      "does": "Focus the column on the right",
+      "group": "Focus",
+      "step": 1,
+      "bind": {
+        "action": "focus_right"
+      }
+    },
+    {
+      "id": "leopardwm.focus-left-arrow",
+      "keys": "Ctrl+Alt+Left",
+      "does": "Focus the column on the left",
+      "group": "Focus",
+      "step": 1,
+      "bind": {
+        "action": "focus_left"
+      }
+    },
+    {
+      "id": "leopardwm.focus-right-arrow",
+      "keys": "Ctrl+Alt+Right",
+      "does": "Focus the column on the right",
+      "group": "Focus",
+      "step": 1,
+      "bind": {
+        "action": "focus_right"
+      }
+    },
+    {
+      "id": "leopardwm.focus-down",
+      "keys": "Ctrl+Alt+J",
+      "does": "Focus the window below in the column",
+      "group": "Focus",
+      "step": 3,
+      "default": "focus_down"
+    },
+    {
+      "id": "leopardwm.focus-up",
+      "keys": "Ctrl+Alt+K",
+      "does": "Focus the window above in the column",
+      "group": "Focus",
+      "step": 3,
+      "default": "focus_up"
+    },
+    {
+      "id": "leopardwm.overview",
+      "keys": "Ctrl+Alt+Space",
+      "does": "Show the overview of the workspaces",
+      "group": "Focus",
+      "step": 2,
+      "default": "Toggle workspace overview"
+    },
+    {
+      "id": "leopardwm.maximize",
+      "keys": "Ctrl+Alt+F",
+      "does": "Widen the column to the screen",
+      "group": "Columns",
+      "step": 1,
+      "bind": {
+        "action": "maximize_column"
+      }
+    },
+    {
+      "id": "leopardwm.cycle-width",
+      "keys": "Ctrl+Alt+R",
+      "does": "Cycle the column's width: 1/3, 1/2, 2/3",
+      "group": "Columns",
+      "step": 2,
+      "bind": {
+        "action": "cycle_width"
+      }
+    },
+    {
+      "id": "leopardwm.move-column-left",
+      "keys": "Ctrl+Alt+Shift+H",
+      "does": "Move the column left",
+      "group": "Columns",
+      "step": 2,
+      "default": "Move column left"
+    },
+    {
+      "id": "leopardwm.move-column-right",
+      "keys": "Ctrl+Alt+Shift+L",
+      "does": "Move the column right",
+      "group": "Columns",
+      "step": 2,
+      "default": "Move column right"
+    },
+    {
+      "id": "leopardwm.close",
+      "keys": "Ctrl+Alt+Q",
+      "does": "Close the window",
+      "group": "Windows",
+      "step": 1,
+      "bind": {
+        "action": "close_window"
+      }
+    },
+    {
+      "id": "leopardwm.float",
+      "keys": "Ctrl+Alt+V",
+      "does": "Float or tile the window",
+      "group": "Windows",
+      "step": 3,
+      "bind": {
+        "action": "toggle_floating"
+      }
+    },
+    {
+      "id": "leopardwm.workspace-prev",
+      "keys": "Ctrl+Alt+Up",
+      "does": "Go to the workspace above",
+      "group": "Workspaces",
+      "step": 2,
+      "bind": {
+        "action": "workspace_prev"
+      }
+    },
+    {
+      "id": "leopardwm.workspace-next",
+      "keys": "Ctrl+Alt+Down",
+      "does": "Go to the workspace below",
+      "group": "Workspaces",
+      "step": 2,
+      "bind": {
+        "action": "workspace_next"
+      }
+    },
+    {
+      "id": "leopardwm.move-to-workspace-prev",
+      "keys": "Ctrl+Alt+Shift+Up",
+      "does": "Move the window to the workspace above",
+      "group": "Workspaces",
+      "step": 3,
+      "bind": {
+        "action": "move_to_workspace_prev"
+      }
+    },
+    {
+      "id": "leopardwm.move-to-workspace-next",
+      "keys": "Ctrl+Alt+Shift+Down",
+      "does": "Move the window to the workspace below",
+      "group": "Workspaces",
+      "step": 3,
+      "bind": {
+        "action": "move_to_workspace_next"
+      }
+    },
+    {
+      "id": "leopardwm.workspace-1",
+      "keys": "Ctrl+Alt+1",
+      "does": "Go to workspace 1 (2 to 9 the same way)",
+      "group": "Workspaces",
+      "step": 3,
+      "default": "Switch to workspace 1-9"
+    },
+    {
+      "id": "leopardwm.workspace-prev-shift",
+      "keys": "Ctrl+Alt+Shift+Left",
+      "does": "Go to the workspace above (LeopardWM's own key)",
+      "group": "Workspaces",
+      "step": 4,
+      "bind": {
+        "action": "workspace_prev"
+      }
+    },
+    {
+      "id": "leopardwm.workspace-next-shift",
+      "keys": "Ctrl+Alt+Shift+Right",
+      "does": "Go to the workspace below (LeopardWM's own key)",
+      "group": "Workspaces",
+      "step": 4,
+      "bind": {
+        "action": "workspace_next"
+      }
+    },
+    {
+      "id": "leopardwm.move-to-workspace-prev-page",
+      "keys": "Ctrl+Alt+Shift+PageUp",
+      "does": "Move the window up a workspace (its own key)",
+      "group": "Workspaces",
+      "step": 4,
+      "bind": {
+        "action": "move_to_workspace_prev"
+      }
+    },
+    {
+      "id": "leopardwm.move-to-workspace-next-page",
+      "keys": "Ctrl+Alt+Shift+PageDown",
+      "does": "Move the window down a workspace (its own key)",
+      "group": "Workspaces",
+      "step": 4,
+      "bind": {
+        "action": "move_to_workspace_next"
+      }
+    },
+    {
+      "id": "leopardwm.pause",
+      "keys": "Ctrl+Alt+P",
+      "does": "Pause or resume tiling",
+      "group": "Safety",
+      "step": 2,
+      "default": "Toggle pause"
+    },
+    {
+      "id": "leopardwm.reload",
+      "keys": "Ctrl+Alt+Shift+R",
+      "does": "Read the config again",
+      "group": "Safety",
+      "step": 3,
+      "default": "Reload config"
+    },
+    {
+      "id": "leopardwm.restore",
+      "keys": "Ctrl+Win+Esc",
+      "does": "Let go of every window at once (emergency)",
+      "group": "Safety",
+      "step": 2,
+      "default": "Emergency restore + panic-revert"
+    }
+  ]
+}

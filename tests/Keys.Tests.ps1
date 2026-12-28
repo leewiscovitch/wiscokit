@@ -162,7 +162,7 @@ Describe 'kitx keys render' {
         $r = NewDir
         Copy-Item -Recurse (Join-Path $script:root 'keys') $r
         foreach ($p in 'home/dot_config/wezterm', 'home/dot_local/share/wiscokit/ps', 'home/.chezmoitemplates', 'docs') { New-Item -ItemType Directory -Force (Join-Path $r $p) | Out-Null }
-        @(Export-KitKeys -Root $r).Count | Should -Be 4
+        @(Export-KitKeys -Root $r).Count | Should -Be 5
         @(Export-KitKeys -Root $r) | Should -BeNullOrEmpty
         Add-Content (Join-Path $r 'home/dot_config/wezterm/keys.lua') '-- by hand'
         @(Export-KitKeys -Root $r -Dry) | Should -Be @('home/dot_config/wezterm/keys.lua')
@@ -265,7 +265,7 @@ Describe 'kitx keys show and step' {
         $r = Kitx @('keys', 'step', 'wezterm', '6') $h
         $r.Code | Should -Be 2; $r.Out | Should -Match 'kitx: set the step: wezterm: 6 isn''t a step 1 to 5'
         $r = Kitx @('keys', 'show', 'emacs') $h
-        $r.Code | Should -Be 2; $r.Out | Should -Match "kitx: show keys: no app 'emacs' \(wezterm, psreadline, vscode\)"
+        $r.Code | Should -Be 2; $r.Out | Should -Match "kitx: show keys: no app 'emacs' \(wezterm, psreadline, vscode, leopardwm\)"
     }
 }
 

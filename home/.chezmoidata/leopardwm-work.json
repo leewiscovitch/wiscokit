@@ -1,0 +1,8 @@
+{
+  "kit_leopardwm_work": {
+    "why": "a work machine (profile work), merged over kit_leopardwm; not used while work's leopardwm is fixed off (profiles.json)",
+    "window_rules": [
+      { "match_executable": "mstsc.exe", "action": "ignore" }
+    ]
+  }
+}

@@ -50,6 +50,8 @@ chezmoi init --apply leewiscovitch/wiscokit
   **profile**: press `d` for `default` (on Windows the first letter picks it at once; type nothing more). Then it
   writes the files: a minute.
 - Then open WezTerm from the Start menu: the prompt is the kit's. Check: `kitx doctor`, every row `ok` or `off`.
+- **LeopardWM** (a scrolling tiler; on with profile `homelab`): one more command, in PowerShell **as
+  administrator**, `kitx leopardwm install`, then `chezmoi apply` again in a normal one ([docs/leopardwm.md](docs/leopardwm.md)).
 
 On a small or busy VM `kitx doctor`'s `start pwsh` may read `stale` (seen: 517 ms on Linux, 939 ms on Windows, on
 2-core test VMs): its budget is for a real machine ([docs/shell.md](docs/shell.md)). More on what the kit writes,

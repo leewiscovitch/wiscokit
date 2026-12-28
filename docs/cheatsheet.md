@@ -233,3 +233,55 @@ The leader is **Ctrl+A**: press it, let go, then the next key within 1.5 s.
 |---|---|---|---|
 | 5 | `Ctrl+K Ctrl+S` | Open the keyboard shortcuts |  |
 | 5 | `Ctrl+,` | Open the settings |  |
+
+## LeopardWM
+
+### Focus
+
+| Step | Keys | Does | |
+|---|---|---|---|
+| 1 | `Ctrl+Alt+H` | Focus the column on the left | kit |
+| 1 | `Ctrl+Alt+L` | Focus the column on the right | kit |
+| 1 | `Ctrl+Alt+Left` | Focus the column on the left | kit |
+| 1 | `Ctrl+Alt+Right` | Focus the column on the right | kit |
+| 2 | `Ctrl+Alt+Space` | Show the overview of the workspaces |  |
+| 3 | `Ctrl+Alt+J` | Focus the window below in the column |  |
+| 3 | `Ctrl+Alt+K` | Focus the window above in the column |  |
+
+### Columns
+
+| Step | Keys | Does | |
+|---|---|---|---|
+| 1 | `Ctrl+Alt+F` | Widen the column to the screen | kit |
+| 2 | `Ctrl+Alt+R` | Cycle the column's width: 1/3, 1/2, 2/3 | kit |
+| 2 | `Ctrl+Alt+Shift+H` | Move the column left |  |
+| 2 | `Ctrl+Alt+Shift+L` | Move the column right |  |
+
+### Windows
+
+| Step | Keys | Does | |
+|---|---|---|---|
+| 1 | `Ctrl+Alt+Q` | Close the window | kit |
+| 3 | `Ctrl+Alt+V` | Float or tile the window | kit |
+
+### Workspaces
+
+| Step | Keys | Does | |
+|---|---|---|---|
+| 2 | `Ctrl+Alt+Up` | Go to the workspace above | kit |
+| 2 | `Ctrl+Alt+Down` | Go to the workspace below | kit |
+| 3 | `Ctrl+Alt+Shift+Up` | Move the window to the workspace above | kit |
+| 3 | `Ctrl+Alt+Shift+Down` | Move the window to the workspace below | kit |
+| 3 | `Ctrl+Alt+1` | Go to workspace 1 (2 to 9 the same way) |  |
+| 4 | `Ctrl+Alt+Shift+Left` | Go to the workspace above (LeopardWM's own key) | kit |
+| 4 | `Ctrl+Alt+Shift+Right` | Go to the workspace below (LeopardWM's own key) | kit |
+| 4 | `Ctrl+Alt+Shift+PageUp` | Move the window up a workspace (its own key) | kit |
+| 4 | `Ctrl+Alt+Shift+PageDown` | Move the window down a workspace (its own key) | kit |
+
+### Safety
+
+| Step | Keys | Does | |
+|---|---|---|---|
+| 2 | `Ctrl+Alt+P` | Pause or resume tiling |  |
+| 2 | `Ctrl+Win+Esc` | Let go of every window at once (emergency) |  |
+| 3 | `Ctrl+Alt+Shift+R` | Read the config again |  |

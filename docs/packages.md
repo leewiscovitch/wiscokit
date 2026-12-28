@@ -11,6 +11,7 @@ with `skip = ["packages"]` in `[data.kit]`.
 |---|---|---|---|
 | PowerShell 7 | `kitx`, the profile's block | `Microsoft.PowerShell` | Microsoft's `.deb`, pinned |
 | WezTerm | the terminal (desktop) | the kit's own: a dated nightly's zip, per user (`packages/windows.json`) | the same nightly's `.deb`, the kit's release asset, pinned (desktop only) |
+| LeopardWM | the scrolling tiler (desktop, key `leopardwm`; [leopardwm.md](leopardwm.md)) | the kit's own: upstream's zip for the whole machine, by `kitx leopardwm install` as administrator (`packages/windows.json`, `scope: machine`) | none (Windows only) |
 | Git | git, and on Windows its ssh and bash | `Git.Git` | apt `git` |
 | chezmoi | applies the kit | `twpayne.chezmoi` | upstream's archive, pinned |
 | Starship | the prompt | `Starship.Starship` | apt `starship` |

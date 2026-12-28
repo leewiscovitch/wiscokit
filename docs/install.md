@@ -30,6 +30,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | `atuin` | `off`, `init`, `site` | `init`: the kit's shell block starts atuin. `site`: a site's own block does, and the kit binds none of the history keys. `off`: no atuin; Ctrl+R is the shell's own search (pwsh) or fzf's (bash) ([shell.md](shell.md)) |
 | `desktop` | `true`, `false` | `false`: a headless host: no terminal, editor or font files (not asked on Windows: `true`) |
 | `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI ([secrets.md](secrets.md)) |
+| `leopardwm` | `off`, `on` | LeopardWM, the scrolling tiler, on Windows ([leopardwm.md](leopardwm.md)): its config and autostart; the program itself by `kitx leopardwm install` as administrator. Default `on` with `homelab`, `off` otherwise; `work` fixes `off` |
 | `sign` | `false`, `true` | PowerShell files loaded from the signed copies `kitx sign` makes ([signing.md](signing.md)); default `false` |
 | `skip` | a list of `ssh`, `git`, `bash`, `powershell`, `starship`, `packages` | parts a site keeps itself: the kit writes nothing of them; default empty |
 | `terminal_font` | a font family's name | the font of both terminals ([terminal.md](terminal.md)); default `JetBrainsMono Nerd Font Mono` |
@@ -40,7 +41,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | Profile | Fixes | Asks |
 |---|---|---|
 | `default` | `git_name` and `git_email` empty, `atuin = "off"`, `secrets = "off"` | `desktop` |
-| `work` | `atuin = "off"` | `git_name`, `git_email`, `desktop`, `secrets` (with a line: say `bitwarden` only if the machine's rules allow a password manager's CLI) |
+| `work` | `atuin = "off"`, `leopardwm = "off"` | `git_name`, `git_email`, `desktop`, `secrets` (with a line: say `bitwarden` only if the machine's rules allow a password manager's CLI) |
 | `homelab` | nothing | `git_name`, `git_email`, `atuin`, `desktop`, `secrets` |
 | a name of one's own | nothing | the same as `homelab`; the name is only a label |
 
@@ -78,6 +79,7 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | VS Code's `keybindings.json` (`%APPDATA%\Code\User\`, `~/.config/Code/User/`) | whole file, generated from `keys/vscode.json`; a file with keys of its own is first kept as `keybindings.json.wiscokit-<UTC time>.bak` | `desktop = false`; no `pwsh` |
 | VS Code's `settings.json` (the same folder) | the kit's settings merged in (`home/.chezmoidata/vscode-settings.json`, and `remote.SSH.defaultExtensions`: the ids of `packages/vscode-extensions.json` whose `where` is `workspace`, [vscode-remote.md](vscode-remote.md)): each replaced in place or added after the last; comments and every other setting stay; a file that isn't JSON stops the apply with a line and is left as it is | `desktop = false`; no `pwsh` |
 | `~/.config/wiscokit/steps.json` | never by the apply: `kitx keys step` writes it (where each app's cheat sheet is) | until run |
+| `%APPDATA%\leopardwm\config\config.toml` | whole file, from `keys/leopardwm.json` and `home/.chezmoidata/leopardwm*.json` ([leopardwm.md](leopardwm.md)); LeopardWM's Settings window writes it too, the apply puts the kit's back | not Windows; `leopardwm = "off"` |
 | `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` | whole file: one profile "PowerShell (kit)" and one scheme | not Windows; `desktop = false` |
 | Windows Terminal's `settings.json` | never by the apply: `kitx wt-actions` adds one action and its key, a backup beside it ([terminal.md](terminal.md)) | until run by hand |
 | the Linux tools (apt packages, `~/.local/bin`, `~/.local/share/fonts/wiscokit/`, stamps in `~/.local/share/wiscokit/pkg/`) | installed by the script `run_onchange_after_packages.sh.tmpl` (sudo asks once): [packages.md](packages.md) | Windows (there `winget configure`, by hand); `skip` has `packages`; not amd64 |
@@ -191,6 +193,7 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
    `~/.config/starship.toml`, `~/.local/bin/kitx` (Linux), `~/.local/share/wiscokit/`, `~/.cache/wiscokit/` (the
    tools' init code kept by `kit.ps1`) and `~/.config/wiscokit/` (keep `site.d` and `private-patterns` if they are
    a site's).
+   LeopardWM: [leopardwm.md](leopardwm.md) "The way back".
    VS Code: delete `keybindings.json` (or put back the `.wiscokit-*.bak` beside it) and take the kit's lines out of
    `settings.json` by hand (the names are in `home/.chezmoidata/vscode-settings.json`).
 3. `chezmoi purge` removes chezmoi's own config, its state and the source folder, asking `yes/no/all/quit` before

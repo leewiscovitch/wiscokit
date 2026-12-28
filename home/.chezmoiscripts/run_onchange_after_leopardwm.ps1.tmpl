@@ -1,0 +1,23 @@
+{{- /* LeopardWM started at sign-in (its own HKCU Run entry, `lwm autostart enable`) and its config read again
+       when the program is there (docs/leopardwm.md). It runs again when the program appears (an elevated `kitx
+       leopardwm install`) or the config's sources change: both are in its text. Not run with leopardwm off
+       (.chezmoiignore): the way back turns autostart off by hand. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- $lwm := joinPath (env "ProgramFiles") "LeopardWM" "lwm.exe" -}}
+{{- if and (eq .chezmoi.os "windows") $kit.desktop -}}
+# wiscokit: LeopardWM's autostart (from home/.chezmoiscripts/run_onchange_after_leopardwm.ps1.tmpl)
+# program there: {{ if stat $lwm }}yes{{ else }}no{{ end }}
+# config's sources: {{ list (includeTemplate "leopardwm-hotkeys.toml" .) (toJson .kit_leopardwm) (toJson .kit_leopardwm_work) $kit.profile | toJson | sha256sum }}
+Set-StrictMode -Version Latest
+$lwm = '{{ $lwm | replace "'" "''" }}'
+if (-not (Test-Path -LiteralPath $lwm)) {
+    'wiscokit: leopardwm: not installed: run in PowerShell as administrator: kitx leopardwm install, then chezmoi apply'
+    exit 0
+}
+& $lwm autostart enable
+if ($LASTEXITCODE -ne 0) { "wiscokit: leopardwm: lwm autostart enable exited $LASTEXITCODE"; exit 1 }
+'wiscokit: leopardwm: starts at sign-in'
+if (Get-Process leopardwm -ErrorAction SilentlyContinue) { & $lwm reload; 'wiscokit: leopardwm: config read again' }
+else { 'wiscokit: leopardwm: not running: sign out and in, or run: lwm run' }
+exit 0
+{{- end }}

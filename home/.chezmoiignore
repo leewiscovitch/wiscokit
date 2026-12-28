@@ -37,3 +37,8 @@ AppData/**
 {{- if ne $kit.secrets "bitwarden" }}
 .config/wiscokit/example-token
 {{- end }}
+{{- if or (ne .chezmoi.os "windows") (ne $kit.leopardwm "on") }}
+AppData/Roaming/leopardwm
+AppData/Roaming/leopardwm/**
+.chezmoiscripts/leopardwm.ps1
+{{- end }}

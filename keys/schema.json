@@ -66,7 +66,7 @@
           "minLength": 1
         },
         "bind": {
-          "description": "Present: the kit sets this key. WezTerm {action, args}, VS Code {command, when, args}, PSReadLine {function} or {script}",
+          "description": "Present: the kit sets this key. WezTerm {action, args}, VS Code {command, when, args}, PSReadLine {function} or {script}, LeopardWM {action}",
           "type": "object",
           "additionalProperties": false,
           "properties": {
