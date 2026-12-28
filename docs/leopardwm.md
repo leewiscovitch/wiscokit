@@ -145,4 +145,7 @@ Then `leopardwm = "off"` in chezmoi's config, so the next apply writes nothing o
   it while it was unpacked in `%TEMP%` (only the installed `leopardwm.exe` is excluded). Nothing is installed and
   the exclusion is taken out again. Look at `Get-MpThreatDetection` (elevated), then report the file to Microsoft
   as a false positive.
+- **A window is off-screen after LeopardWM stopped** (`lwm stop`, a crash, a remove): it stays where the strip
+  put it, and Alt+Tab may not bring it forward. Select it (Alt+Tab or the taskbar), then Win+Up; or, with the
+  program there, `lwm emergency-uncloak` shows every window it hid.
 - **Stop it at once:** Ctrl+Win+Esc, or `lwm stop`, or the tray icon's menu.
