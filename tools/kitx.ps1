@@ -305,7 +305,7 @@ function Invoke-MachineToolCommand([string]$Name, [string[]]$Argv) {
     $t = (Get-Content -Raw (Join-Path (Get-KitRoot) 'packages/windows.json') | ConvertFrom-Json).tools | Where-Object { $_.name -eq $Name -and $_.scope -eq 'machine' }
     if (-not $t) { Stop-Kit "$sub $Name" "no machine-scope tool $Name in packages/windows.json" 2 }
     if (-not $dry -and -not (Test-KitElevated)) { Stop-Kit "$sub $Name" 'it changes the whole machine: run in PowerShell as administrator' 2 }
-    $lines = if ($sub -eq 'install') { @(Install-KitMachineRelease -Tool $t -Dry:$dry) } else { @(Remove-KitMachineRelease -Tool $t) }
+    $lines = @(if ($sub -eq 'install') { Install-KitMachineRelease -Tool $t -Dry:$dry } else { Remove-KitMachineRelease -Tool $t })
     $lines
     if ($lines.Count -and $lines[-1] -match '^[^:]+: couldn''t: ') { exit 1 }
     exit 0

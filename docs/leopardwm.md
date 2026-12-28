@@ -141,4 +141,8 @@ Then `leopardwm = "off"` in chezmoi's config, so the next apply writes nothing o
   daemon's pipe ("Daemon is not running" is then not true). Start it at the desktop, or sign out and in.
 - **`kitx leopardwm install` says the old folder can't be removed:** LeopardWM is running; `lwm stop`, then again.
 - **Unsigned:** SmartScreen may warn when a program of the zip starts for the first time.
+- **The install says a pinned file is missing or isn't the pin's, right after a clean download:** Defender quarantined
+  it while it was unpacked in `%TEMP%` (only the installed `leopardwm.exe` is excluded). Nothing is installed and
+  the exclusion is taken out again. Look at `Get-MpThreatDetection` (elevated), then report the file to Microsoft
+  as a false positive.
 - **Stop it at once:** Ctrl+Win+Esc, or `lwm stop`, or the tray icon's menu.

@@ -212,6 +212,12 @@ Describe 'kitx leopardwm' {
         $LASTEXITCODE | Should -Be 2
         "$e" | Should -Be 'kitx: install leopardwm: it is a Windows program'
     }
+    # Only on a CI runner (elevated, nothing installed): elsewhere it would take a real install out.
+    It 'a remove with nothing there is one line, exit 0' -Skip:(-not ($IsWindows -and $env:CI -eq 'true')) {
+        $o = @(& pwsh -NoProfile -File $script:kitx leopardwm remove 2>&1)
+        $LASTEXITCODE | Should -Be 0
+        $o[-1] | Should -Be 'leopardwm: removed'
+    }
 }
 
 Describe 'LeopardWM''s pins' {
