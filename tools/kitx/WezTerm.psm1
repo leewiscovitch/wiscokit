@@ -5,6 +5,8 @@
 #   Invoke-KitPkgWinRelease  a line a release: ok, would install, installed, couldn't: <cause>; the exit code last
 # The functions throw with the cause; kitx.ps1 turns that into `kitx: <operation>: <cause>`.
 Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'Common.psm1')    # Copy-KitUrl
+Import-Module (Join-Path $PSScriptRoot 'Machine.psm1')   # a machine-scope tool's state
 
 # The files the kit keeps of each nightly: one .deb for every Ubuntu and Debian the kit supports (22.04's needs the
 # oldest libc), and the Windows zip.
@@ -12,21 +14,6 @@ $script:KitWezAssets = @('wezterm-nightly.Ubuntu22.04.deb', 'WezTerm-windows-nig
 $script:KitWezApi = 'https://api.github.com/repos/wezterm/wezterm/releases/tags/nightly'
 
 function Get-KitWezAssetName { $script:KitWezAssets }
-
-function Copy-KitUrl {
-    # A URL or a local path (file://, or a plain path: the tests) into a file.
-    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$OutFile)
-    if ($Url -match '^https?://') {
-        $saved = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'  # the bar slows a big download down
-        try { Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop }
-        catch { throw "download ${Url}: $($_.Exception.Message)" }
-        finally { $ProgressPreference = $saved }
-    } else {
-        $p = $Url -replace '^file://', ''
-        if (-not (Test-Path -LiteralPath $p)) { throw "download ${Url}: no such file" }
-        try { Copy-Item -LiteralPath $p $OutFile -ErrorAction Stop } catch { throw "download ${Url}: $($_.Exception.Message)" }
-    }
-}
 
 function Get-KitSha256([string]$Path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant() }
 
@@ -193,12 +180,22 @@ function Install-KitWinRelease {
 }
 
 function Invoke-KitPkgWinRelease {
-    # Every tool of packages/windows.json (desktop ones only with desktop on); the lines, then the exit code.
-    param([switch]$Dry, [bool]$Desktop = $true, [Parameter(Mandatory)][string]$Path, [hashtable]$Options = @{})
+    # Every tool of packages/windows.json (desktop ones only with desktop on, a tool with a `key` only when that key
+    # of the kit's data is "on"); the lines, then the exit code. A machine-scope tool is never installed here (no
+    # elevation): its line says it is there, or the elevated command that installs it, and is no fault.
+    param([switch]$Dry, [bool]$Desktop = $true, [Parameter(Mandatory)][string]$Path, [hashtable]$Options = @{},
+        [hashtable]$Data = @{}, [hashtable]$Machine = @{})
     $j = Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json
     $rc = 0
     foreach ($t in $j.tools) {
         if ($t.desktop -and -not $Desktop) { "$($t.name): off: desktop only"; continue }
+        if ($t.PSObject.Properties['key'] -and $t.key -and -not ($Data.ContainsKey($t.key) -and $Data[$t.key] -eq 'on')) { "$($t.name): off: $($t.key) isn't on"; continue }
+        if ($t.PSObject.Properties['scope'] -and $t.scope -eq 'machine') {
+            $row = Get-KitMachineRow -Tool $t @Machine | Select-Object -First 1
+            if ($row.State -eq 'ok') { "$($t.name): ok" }
+            else { "$($t.name): $(if ($row.State -eq 'stale') { "not the pin's $($t.version)" } else { 'not installed' }): run in PowerShell as administrator: kitx $($t.name) install" }
+            continue
+        }
         $lines = @(Install-KitWinRelease -Tool $t -Dry:$Dry @Options)
         $lines
         if ($lines.Count -and $lines[-1] -match '^[^:]+: couldn''t: ') { $rc = 1 }
@@ -206,4 +203,4 @@ function Invoke-KitPkgWinRelease {
     $rc
 }
 
-Export-ModuleMember -Function Get-KitWezAssetName, Copy-KitUrl, Get-KitZipTop, Invoke-KitWezTermTake, Install-KitWinRelease, Invoke-KitPkgWinRelease
+Export-ModuleMember -Function Get-KitWezAssetName, Get-KitZipTop, Invoke-KitWezTermTake, Install-KitWinRelease, Invoke-KitPkgWinRelease

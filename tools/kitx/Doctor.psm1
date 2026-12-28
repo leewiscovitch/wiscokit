@@ -5,6 +5,7 @@ Import-Module (Join-Path $PSScriptRoot 'Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Pkg.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Sign.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Machine.psm1')
 
 function ConvertTo-KitRow([string]$Name, [string]$State, [string]$Detail) {
     [pscustomobject]@{ Name = $Name; State = $State; Detail = $Detail }
@@ -111,6 +112,19 @@ function Get-KitSignRow {
     }
 }
 
+function Get-KitMachineToolRow {
+    # The machine-scope tools of packages/windows.json (Windows only): off by their key or desktop, else
+    # Get-KitMachineRow's rows.
+    param([hashtable]$Data, [string]$Path = (Join-Path (Get-KitRoot) 'packages/windows.json'), [hashtable]$Machine = @{})
+    if (-not $IsWindows -and -not $Machine.Count) { return }
+    foreach ($t in @((Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json).tools | Where-Object scope -EQ 'machine')) {
+        $desktop = -not $Data.ContainsKey('desktop') -or [bool]$Data.desktop
+        if ($t.desktop -and -not $desktop) { Get-KitMachineRow -Tool $t -Off -OffWhy 'desktop only' @Machine; continue }
+        if ($t.key -and -not ($Data.ContainsKey($t.key) -and $Data[$t.key] -eq 'on')) { Get-KitMachineRow -Tool $t -Off -OffWhy "$($t.key) isn't on" @Machine; continue }
+        Get-KitMachineRow -Tool $t @Machine
+    }
+}
+
 function Get-KitDoctorRow {
     # Every row; callers print them and exit 1 when one is missing or stale.
     [CmdletBinding()]
@@ -168,6 +182,7 @@ function Get-KitDoctorRow {
     } else { $rows.Add((ConvertTo-KitRow 'patterns' 'off' "none ($pp, optional)")) }
 
     foreach ($r in Get-KitToolRow -Data $d) { $rows.Add($r) }
+    foreach ($r in Get-KitMachineToolRow -Data $d) { $rows.Add($r) }
     $rows.Add((Get-KitSecretsRow -Data $d))
     foreach ($r in Get-KitSignRow -Data $d) { $rows.Add($r) }
 
@@ -187,4 +202,4 @@ function Get-KitDoctorRow {
     $rows
 }
 
-Export-ModuleMember -Function Get-KitDoctorRow, Get-KitSecretsRow, Get-KitSignRow, Get-KitPolicyRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart
+Export-ModuleMember -Function Get-KitDoctorRow, Get-KitMachineToolRow, Get-KitSecretsRow, Get-KitSignRow, Get-KitPolicyRow, Get-KitEffectiveData, Get-KitProfilePath, Get-KitStartBudget, Measure-KitStart

@@ -1,5 +1,5 @@
-{{- /* The kit's own Windows releases from packages/windows.json (today WezTerm's pinned nightly;
-       docs/wezterm-nightly.md), unpacked per user by tools/kitx/WezTerm.psm1, the same code as `kitx pkg`. It runs
+{{- /* The kit's own Windows releases from packages/windows.json (WezTerm's pinned nightly,
+       docs/wezterm-nightly.md; LeopardWM, docs/leopardwm.md, only said: it is installed by an elevated kitx), unpacked per user by tools/kitx/WezTerm.psm1, the same code as `kitx pkg`. It runs
        again when the list changes (its sha256 is in the text). A run that couldn't install one exits 1, so chezmoi
        doesn't record it and the next apply runs it again. Empty (not run) on Linux, with `skip` packages, or with
        no pwsh yet. */ -}}
@@ -11,8 +11,9 @@
 Set-StrictMode -Version Latest
 Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Pkg.psm1" | replace "'" "''" }}'
 Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "WezTerm.psm1" | replace "'" "''" }}'
+$data = '{{ $kit | toJson | replace "'" "''" }}' | ConvertFrom-Json -AsHashtable
 $rc = 0
-Invoke-KitPkgWinRelease -Desktop ${{ $kit.desktop }} -Path '{{ $list | replace "'" "''" }}' -Options @{ Winget = (Get-KitWinget) } |
+Invoke-KitPkgWinRelease -Desktop ${{ $kit.desktop }} -Data $data -Path '{{ $list | replace "'" "''" }}' -Options @{ Winget = (Get-KitWinget) } |
     ForEach-Object { if ($_ -is [int]) { $rc = $_ } else { "wiscokit: $_" } }
 exit $rc
 {{- end }}

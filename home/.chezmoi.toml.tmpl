@@ -4,7 +4,7 @@
 {{- $profiles := (include ".chezmoidata/profiles.json" | fromJson) -}}
 {{- $old := dict -}}
 {{- if hasKey . "kit" }}{{ $old = .kit }}{{ end -}}
-{{- $known := concat (list "profile" "sign" "skip" "terminal_font" "scheme") $profiles.kit_asked -}}
+{{- $known := concat (list "profile") (keys $profiles.kit_defaults) $profiles.kit_asked -}}
 {{- range $k, $v := $old -}}
 {{-   if not (has $k $known) }}{{ fail (printf "wiscokit: read [data.kit]: %s is no key of the kit" $k) }}{{ end -}}
 {{- end -}}
@@ -18,7 +18,8 @@
 {{- if hasKey $profiles.kit_profiles $p }}{{ $fix = get $profiles.kit_profiles $p }}{{ end -}}
 {{- $kit := dict "profile" $p -}}
 {{- range $k, $v := $old }}{{ $_ := set $kit $k $v }}{{ end -}}
-{{- range $k, $v := $fix }}{{ if not (hasKey $kit $k) }}{{ $_ := set $kit $k $v }}{{ end }}{{ end -}}
+{{- /* only the asked keys a profile fixes are written; a fixed key with a default stays out of the file */ -}}
+{{- range $k, $v := $fix }}{{ if and (has $k $profiles.kit_asked) (not (hasKey $kit $k)) }}{{ $_ := set $kit $k $v }}{{ end }}{{ end -}}
 {{- if not (hasKey $kit "git_name") }}{{ $_ := set $kit "git_name" (promptStringOnce . "kit.git_name" "git name (your commits' author name)") }}{{ end -}}
 {{- if not (hasKey $kit "git_email") }}{{ $_ := set $kit "git_email" (promptStringOnce . "kit.git_email" "git email (your commits' author address)") }}{{ end -}}
 {{- if not (hasKey $kit "atuin") }}{{ $_ := set $kit "atuin" (promptChoiceOnce . "kit.atuin" "atuin (off, init: the kit starts it, site: a site's own block does)" $profiles.kit_choices.atuin) }}{{ end -}}

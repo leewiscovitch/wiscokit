@@ -241,8 +241,8 @@ Describe 'the pins' {
         Get-Content -Raw (Join-Path $script:root 'packages/windows.json') |
             Test-Json -SchemaFile (Join-Path $script:root 'packages/windows.schema.json') | Should -BeTrue
     }
-    It 'each Windows release is a linux.json tool with no winget id, of the same version' {
-        foreach ($t in $script:win.tools) {
+    It 'each per-user Windows release is a linux.json tool with no winget id, of the same version' {
+        foreach ($t in @($script:win.tools | Where-Object scope -EQ 'user')) {
             $l = $script:linux.tools | Where-Object name -EQ $t.name
             $l | Should -Not -BeNullOrEmpty -Because $t.name
             $l.winget | Should -BeNullOrEmpty

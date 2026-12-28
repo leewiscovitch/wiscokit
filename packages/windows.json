@@ -19,7 +19,37 @@
         }
       ],
       "desktop": true,
-      "why": "the terminal; winget's wez.wezterm is the stable of 2024-02-03 only, so upstream's nightly of 2026-12-27, kept as this repository's release asset (docs/wezterm-nightly.md), unpacked per user with no administrator"
+      "why": "the terminal; winget's wez.wezterm is the stable of 2024-02-03 only, so upstream's nightly of 2026-12-27, kept as this repository's release asset (docs/wezterm-nightly.md), unpacked per user with no administrator",
+      "scope": "user",
+      "files": {},
+      "exclude": [],
+      "key": null
+    },
+    {
+      "name": "leopardwm",
+      "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.4.6/LeopardWM-0.4.6-x86_64-windows.zip",
+      "version": "0.4.6",
+      "sha256": "2f700eed3e679522866c3827780213602797282401b1bc158f42caba27e0bf1a",
+      "dir": "LeopardWM-0.4.6-x86_64-windows",
+      "into": "LeopardWM",
+      "exe": "leopardwm.exe",
+      "link": "LeopardWM",
+      "path": true,
+      "replaces": null,
+      "needs": [],
+      "desktop": true,
+      "scope": "machine",
+      "files": {
+        "leopardwm.exe": "98d406b27cde59d135098d18059802945d6411dc05bb141989b6b3e969be927b",
+        "lwm.exe": "0b83e4885af8c459de2d2af9b477b2f55d21102c665dcaaff1b440f18e775627",
+        "leopardwm-watchdog.exe": "bdfa52e1bd6c02ac4ce0cc705dbd66938d0038543891db529c8f6a12e271951b",
+        "leopardwm-cli.exe": "3ae322215eb10421ba37f1728ae256c329aaa750ca294ccf217f2b39f7efb2d2"
+      },
+      "exclude": [
+        "leopardwm.exe"
+      ],
+      "key": "leopardwm",
+      "why": "a scrolling tiler (niri's way) for Windows 11, GPL-3.0, upstream's release zip; for the whole machine so the one-file Defender exclusion (its machine-learning layer flags leopardwm.exe) is on a path only an administrator can write (docs/leopardwm.md)"
     }
   ]
 }

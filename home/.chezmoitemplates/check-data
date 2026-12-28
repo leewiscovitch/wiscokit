@@ -4,7 +4,7 @@
        so the cause names the key. */ -}}
 {{- $kit := dict -}}
 {{- if hasKey . "kit" }}{{ $kit = .kit }}{{ end -}}
-{{- $known := concat (list "profile" "sign" "skip" "terminal_font" "scheme") .kit_asked -}}
+{{- $known := concat (list "profile") (keys .kit_defaults) .kit_asked -}}
 {{- range $k, $v := $kit -}}
 {{-   if not (has $k $known) }}{{ fail (printf "wiscokit: read [data.kit]: %s is no key of the kit" $k) }}{{ end -}}
 {{- end -}}
@@ -33,7 +33,17 @@
 {{-     fail (printf "wiscokit: read [data.kit]: %s is not set and profile '%s' doesn't fix it" $k $p) -}}
 {{-   end -}}
 {{- end -}}
+{{- /* a key with a default: the profile may fix it (kit_profiles) or give it another default (kit_profile_defaults) */ -}}
+{{- $pdef := dict -}}
+{{- if hasKey .kit_profile_defaults $p }}{{ $pdef = get .kit_profile_defaults $p }}{{ end -}}
 {{- range $k, $d := .kit_defaults -}}
+{{-   if hasKey $pdef $k }}{{ $d = get $pdef $k }}{{ end -}}
+{{-   if hasKey $fix $k -}}
+{{-     if and (hasKey $kit $k) (ne (toJson (get $kit $k)) (toJson (get $fix $k))) -}}
+{{-       fail (printf "wiscokit: read [data.kit]: %s can't be '%v' with profile '%s'" $k (get $kit $k) $p) -}}
+{{-     end -}}
+{{-     $d = get $fix $k -}}
+{{-   end -}}
 {{-   $_ := set $out $k (ternary (get $kit $k) $d (hasKey $kit $k)) -}}
 {{- end -}}
 {{- range $k := list "git_name" "git_email" "terminal_font" "scheme" -}}
@@ -48,7 +58,7 @@
 {{- range $k := list "desktop" "sign" -}}
 {{-   if not (kindIs "bool" (get $out $k)) }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k (get $out $k)) }}{{ end -}}
 {{- end -}}
-{{- range $k := list "atuin" "secrets" -}}
+{{- range $k := list "atuin" "secrets" "leopardwm" -}}
 {{-   $v := get $out $k -}}
 {{-   if or (not (kindIs "string" $v)) (not (has $v (get $.kit_choices $k))) -}}
 {{-     fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k $v) -}}

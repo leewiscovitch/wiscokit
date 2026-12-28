@@ -33,4 +33,19 @@ function Get-KitData {
     @{}
 }
 
-Export-ModuleMember -Function Stop-Kit, Get-KitRoot, Get-KitChezmoi, Get-KitData
+function Copy-KitUrl {
+    # A URL or a local path (file://, or a plain path: the tests) into a file.
+    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$OutFile)
+    if ($Url -match '^https?://') {
+        $saved = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'  # the bar slows a big download down
+        try { Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -TimeoutSec 900 -ErrorAction Stop }
+        catch { throw "download ${Url}: $($_.Exception.Message)" }
+        finally { $ProgressPreference = $saved }
+    } else {
+        $p = $Url -replace '^file://', ''
+        if (-not (Test-Path -LiteralPath $p)) { throw "download ${Url}: no such file" }
+        try { Copy-Item -LiteralPath $p $OutFile -ErrorAction Stop } catch { throw "download ${Url}: $($_.Exception.Message)" }
+    }
+}
+
+Export-ModuleMember -Function Stop-Kit, Get-KitRoot, Get-KitChezmoi, Get-KitData, Copy-KitUrl

@@ -11,6 +11,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Keys.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Sign.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'WezTerm.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Machine.psm1') -Force
 
 $usage = @'
 usage: kitx <command> [args]
@@ -22,6 +23,7 @@ usage: kitx <command> [args]
   keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
   sign [--thumbprint <t>] [--timestamp <url>] [--dry] | --profile [--yes] | --check   signed copies (docs/signing.md)
   wezterm take <yyyy-mm-dd> [--dir <folder>]   the day's nightly checked, its pins printed (docs/wezterm-nightly.md)
+  leopardwm install|remove [--dry]   the tiler for the whole machine, as administrator (docs/leopardwm.md)
 '@
 
 function Invoke-ScanCommand([string[]]$Argv) {
@@ -115,7 +117,7 @@ function Invoke-PkgCommand {
         # the kit's own releases (packages/windows.json): after winget, which brings what they need
         $desktop = -not $d.ContainsKey('desktop') -or [bool]$d.desktop
         $o = @{ Winget = (Get-KitWinget) }
-        Invoke-KitPkgWinRelease -Dry:$dry -Desktop $desktop -Path (Join-Path (Get-KitRoot) 'packages/windows.json') -Options $o |
+        Invoke-KitPkgWinRelease -Dry:$dry -Desktop $desktop -Data $d -Path (Join-Path (Get-KitRoot) 'packages/windows.json') -Options $o |
             ForEach-Object { if ($_ -is [int]) { if ($_ -ne 0) { $rc = $_ } } else { $_ } }
         exit $rc
     }
@@ -145,7 +147,7 @@ function Invoke-WtActionsCommand([string[]]$Argv) {
 
 function Invoke-KeysCommand([string[]]$Argv) {
     $use = 'usage: kitx keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]'
-    $apps = @('wezterm', 'psreadline', 'vscode')
+    $apps = @('wezterm', 'psreadline', 'vscode', 'leopardwm')
     if ($Argv.Count -eq 0 -or $Argv[0] -in '--help', '-h') { $use; exit $(if ($Argv.Count) { 0 } else { 2 }) }
     $sub = $Argv[0]; $rest = @($Argv | Select-Object -Skip 1)
     switch ($sub) {
@@ -290,6 +292,25 @@ function Invoke-WezTermCommand([string[]]$Argv) {
     exit 0
 }
 
+function Invoke-MachineToolCommand([string]$Name, [string[]]$Argv) {
+    # kitx <name> install|remove [--dry]: a machine-scope tool of packages/windows.json, in an elevated prompt.
+    $use = "usage: kitx $Name install|remove [--dry]   (run in PowerShell as administrator)"
+    if ($Argv.Count -eq 0 -or $Argv[0] -in '--help', '-h') { $use; exit $(if ($Argv.Count) { 0 } else { 2 }) }
+    $sub = $Argv[0]; $dry = $false
+    if ($sub -notin 'install', 'remove') { Stop-Kit "run $Name" "no subcommand '$sub' ($use)" 2 }
+    foreach ($a in @($Argv | Select-Object -Skip 1)) {
+        if ($a -eq '--dry' -and $sub -eq 'install') { $dry = $true } else { Stop-Kit "run $Name" "no option '$a' ($use)" 2 }
+    }
+    if (-not $IsWindows) { Stop-Kit "$sub $Name" "it is a Windows program" 2 }
+    $t = (Get-Content -Raw (Join-Path (Get-KitRoot) 'packages/windows.json') | ConvertFrom-Json).tools | Where-Object { $_.name -eq $Name -and $_.scope -eq 'machine' }
+    if (-not $t) { Stop-Kit "$sub $Name" "no machine-scope tool $Name in packages/windows.json" 2 }
+    if (-not $dry -and -not (Test-KitElevated)) { Stop-Kit "$sub $Name" 'it changes the whole machine: run in PowerShell as administrator' 2 }
+    $lines = if ($sub -eq 'install') { @(Install-KitMachineRelease -Tool $t -Dry:$dry) } else { @(Remove-KitMachineRelease -Tool $t) }
+    $lines
+    if ($lines.Count -and $lines[-1] -match '^[^:]+: couldn''t: ') { exit 1 }
+    exit 0
+}
+
 switch ($Command) {
     { $_ -in $null, '', '--help', '-h', 'help' } { $usage; exit 0 }
     'scan' { Invoke-ScanCommand $Rest }
@@ -300,5 +321,6 @@ switch ($Command) {
     'keys' { Invoke-KeysCommand $Rest }
     'sign' { Invoke-SignCommand $Rest }
     'wezterm' { Invoke-WezTermCommand $Rest }
+    'leopardwm' { Invoke-MachineToolCommand 'leopardwm' $Rest }
     default { Stop-Kit 'run a command' "no command '$Command'" 2 }
 }
