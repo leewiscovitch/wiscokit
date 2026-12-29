@@ -241,3 +241,23 @@ on fresh machines.
   `chezmoi` not found in the same window (a new one found it); the profile question takes `d` at once. All on the
   README now. `kitx doctor` every row `ok` or `off` but `start pwsh` (939 ms against 800).
 - The VS Code side, on the same Windows to the Linux machine: [vscode-remote.md](vscode-remote.md).
+
+## Remote access first: `tools/ssh-on.ps1` (Windows)
+
+For a fresh Windows 10 or 11 that is to be set up from another machine. In PowerShell **as administrator**
+(right-click Start, Terminal (Admin)):
+
+```powershell
+irm https://github.com/leewiscovitch/wiscokit/raw/main/tools/ssh-on.ps1 | iex
+```
+
+It installs Windows' own OpenSSH server, starts it with Windows, makes PowerShell its shell, and opens port 22 to
+the local network only (rule `kitx-ssh-on`; Windows' own rule, open to any address, is turned off). It ends by
+printing the name, the addresses and the host key's fingerprint: compare that with what the other machine shows
+at its first connection. Safe to run again.
+
+- It adds no key unless given one (`-Key`, in the script's head), so the account's password works over SSH.
+  Put a key in, then turn passwords off (`PasswordAuthentication no` in `C:\ProgramData\ssh\sshd_config`,
+  `Restart-Service sshd`).
+- **The way back** (as administrator): `Remove-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0;
+  Remove-NetFirewallRule -Name kitx-ssh-on`.
