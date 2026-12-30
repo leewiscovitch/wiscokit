@@ -177,7 +177,9 @@ What it writes: `DelegationConsole` and `DelegationTerminal` under `HKCU\Console
 - **Check:** with one window filling the screen, Win+R, `cmd /c timeout 3`: a plain black window for three seconds, and
   the window behind it doesn't move.
 
-The rule and the filter are from 0.4.7's source.
+The rule and the filter are from 0.4.7's source. **Seen at a desktop** (2026-12-30, a Windows 11 laptop, LeopardWM 0.4.7):
+`cmd /c timeout 3` opened a window of class `ConsoleWindowClass`; the full-screen window kept its place, its size and
+the focus before, during (0.7 s and 2.0 s in) and after it, and the off-screen columns didn't move.
 
 ## A work machine
 
