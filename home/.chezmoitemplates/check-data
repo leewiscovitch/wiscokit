@@ -58,7 +58,7 @@
 {{- range $k := list "desktop" "sign" -}}
 {{-   if not (kindIs "bool" (get $out $k)) }}{{ fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k (get $out $k)) }}{{ end -}}
 {{- end -}}
-{{- range $k := list "atuin" "secrets" "leopardwm" -}}
+{{- range $k := list "atuin" "secrets" "leopardwm" "terminal_profiles" -}}
 {{-   $v := get $out $k -}}
 {{-   if or (not (kindIs "string" $v)) (not (has $v (get $.kit_choices $k))) -}}
 {{-     fail (printf "wiscokit: read [data.kit]: %s can't be '%v'" $k $v) -}}

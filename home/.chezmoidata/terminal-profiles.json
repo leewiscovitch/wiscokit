@@ -1,0 +1,32 @@
+{
+  "kit_terminal_profiles": [
+    {
+      "guid": "{691eef72-9b6e-53a0-9b57-c16dedf5f4e7}",
+      "name": "PowerShell 7",
+      "commandline": "pwsh.exe -NoLogo",
+      "icon": "ms-appx:///ProfileIcons/pwsh.png"
+    },
+    {
+      "guid": "{90bb8393-659f-56d0-a92f-345e54e22754}",
+      "name": "PowerShell 7 (Admin)",
+      "commandline": "pwsh.exe -NoLogo",
+      "icon": "ms-appx:///ProfileIcons/pwsh.png",
+      "elevate": true,
+      "tabColor": "#A4262C"
+    },
+    {
+      "guid": "{0f5454c3-2865-55d2-a860-0bcac9ee26b4}",
+      "name": "Windows PowerShell 5.1",
+      "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "icon": "ms-appx:///ProfileIcons/{61c54bbd-c2c6-5271-96e7-009a87ff44bf}.png"
+    },
+    {
+      "guid": "{48491346-200e-5d0e-ad98-cd477e1c5171}",
+      "name": "Windows PowerShell 5.1 (Admin)",
+      "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "icon": "ms-appx:///ProfileIcons/{61c54bbd-c2c6-5271-96e7-009a87ff44bf}.png",
+      "elevate": true,
+      "tabColor": "#A4262C"
+    }
+  ]
+}

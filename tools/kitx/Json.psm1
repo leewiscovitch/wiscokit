@@ -8,6 +8,7 @@ function Get-KitJsonMember([string]$Text) {
     $members = [Collections.Generic.List[object]]::new()
     $depth = 0; $i = 0; $n = $Text.Length
     $key = $null; $valStart = -1; $lastString = $null; $items = $null; $itemStart = -1; $open = -1
+    $solid = -1   # the last character that is neither space nor comment: where a plain value ends
     while ($i -lt $n) {
         $ch = $Text[$i]
         if ($ch -eq '/' -and $i + 1 -lt $n -and $Text[$i + 1] -eq '/') { $j = $Text.IndexOf("`n", $i); $i = if ($j -lt 0) { $n } else { $j }; continue }
@@ -15,6 +16,7 @@ function Get-KitJsonMember([string]$Text) {
         if ($ch -eq '"') {
             $s = $i; $i++
             while ($i -lt $n -and $Text[$i] -ne '"') { if ($Text[$i] -eq '\') { $i++ }; $i++ }
+            $solid = $i
             if ($depth -eq 1 -and $null -eq $key) { $lastString = $Text.Substring($s + 1, $i - $s - 1) }
             if ($depth -eq 2 -and $null -ne $items -and $itemStart -lt 0) { $itemStart = $s }
             $i++; continue
@@ -32,13 +34,11 @@ function Get-KitJsonMember([string]$Text) {
         if ($ch -eq '}' -or $ch -eq ']') {
             if ($depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) {
                 # A plain value as the list's last item: it ends before the `]`.
-                $e = $i - 1; while ($e -gt $itemStart -and [char]::IsWhiteSpace($Text[$e])) { $e-- }
-                $items.Add([pscustomobject]@{ First = $itemStart; Last = $e }); $itemStart = -1
+                $items.Add([pscustomobject]@{ First = $itemStart; Last = $solid }); $itemStart = -1
             }
             if ($depth -eq 1 -and $null -ne $key) {
                 # A plain value as the object's last member: it ends before the `}`.
-                $e = $i - 1; while ($e -gt $valStart -and [char]::IsWhiteSpace($Text[$e])) { $e-- }
-                $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $e; Open = -1; Items = $null }); $key = $null
+                $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $solid; Open = -1; Items = $null }); $key = $null
             }
             $depth--
             if ($depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) { $items.Add([pscustomobject]@{ First = $itemStart; Last = $i }); $itemStart = -1 }
@@ -46,16 +46,17 @@ function Get-KitJsonMember([string]$Text) {
                 $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $i; Open = $open; Items = $items })
                 $key = $null; $items = $null; $open = -1
             }
-            $i++; continue
+            $solid = $i; $i++; continue
         }
         if ($ch -eq ',' -and $depth -eq 2 -and $null -ne $items -and $itemStart -ge 0) {
-            $items.Add([pscustomobject]@{ First = $itemStart; Last = $i - 1 }); $itemStart = -1
+            $items.Add([pscustomobject]@{ First = $itemStart; Last = $solid }); $itemStart = -1
         }
         if ($ch -eq ',' -and $depth -eq 1 -and $null -ne $key) {
-            $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $i - 1; Open = -1; Items = $null })
+            $members.Add([pscustomobject]@{ Name = $key; First = $valStart; Last = $solid; Open = -1; Items = $null })
             $key = $null
         }
         if ($depth -eq 2 -and $null -ne $items -and $itemStart -lt 0 -and -not [char]::IsWhiteSpace($ch) -and $ch -ne ',') { $itemStart = $i }
+        if (-not [char]::IsWhiteSpace($ch)) { $solid = $i }
         $i++
     }
     $members

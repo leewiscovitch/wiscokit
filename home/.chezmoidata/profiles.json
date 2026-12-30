@@ -6,11 +6,12 @@
   },
   "kit_asked": ["git_name", "git_email", "atuin", "desktop", "secrets"],
   "kit_profile_defaults": { "homelab": { "leopardwm": "on" } },
-  "kit_defaults": { "leopardwm": "off", "sign": false, "skip": [], "terminal_font": "JetBrainsMono Nerd Font Mono", "scheme": "Campbell" },
+  "kit_defaults": { "leopardwm": "off", "sign": false, "skip": [], "terminal_font": "JetBrainsMono Nerd Font Mono", "scheme": "Campbell", "terminal_profiles": "on" },
   "kit_choices": {
     "atuin": ["off", "init", "site"],
     "secrets": ["off", "bitwarden"],
     "leopardwm": ["off", "on"],
+    "terminal_profiles": ["on", "off"],
     "skip": ["ssh", "git", "bash", "powershell", "starship", "packages"]
   }
 }

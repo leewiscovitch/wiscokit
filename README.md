@@ -49,6 +49,8 @@ chezmoi init --apply leewiscovitch/wiscokit
 - **The second command in a new PowerShell window** (the old one doesn't know the new tools' paths). It asks
   **profile**: press `d` for `default` (on Windows the first letter picks it at once; type nothing more). Then it
   writes the files: a minute.
+- Windows Terminal's menu has four PowerShells now (7 and 5.1, each also as Admin), PowerShell 7 the default
+  ([docs/terminal.md](docs/terminal.md)).
 - Then open WezTerm from the Start menu: the prompt is the kit's. Check: `kitx doctor`, every row `ok` or `off`.
 - **LeopardWM** (a scrolling tiler; on with profile `homelab`): one more command, in PowerShell **as
   administrator**, `kitx leopardwm install`, then `chezmoi apply` again in a normal one ([docs/leopardwm.md](docs/leopardwm.md)).

@@ -276,6 +276,13 @@ Describe 'VS Code''s settings.json (comments and trailing commas)' {
         $o | Should -BeLike "// mine`r`n{`r`n    // the size`r`n    `"editor.fontSize`": 15, /* big */`r`n    `"workbench.startupEditor`": `"none`",`r`n    `"terminal.integrated.fontFamily`": `"A Font`"`r`n}`r`n"
         (Merge-KitJsonText $o ([ordered]@{ 'workbench.startupEditor' = 'none'; 'terminal.integrated.fontFamily' = 'A Font' })) | Should -BeExactly $o
     }
+    It 'adds after a last value that has a comment behind it and no comma' {
+        $o = Merge-KitJsonText "{`n    `"a`": 1, // one`n    `"b`": 2 // two`n}`n" ([ordered]@{ c = 3 })
+        $o | Should -BeExactly "{`n    `"a`": 1, // one`n    `"b`": 2, // two`n    `"c`": 3`n}`n"
+    }
+    It 'changes a last value and leaves the comment behind it' {
+        Merge-KitJsonText "{`n    `"b`": 2 // two`n}`n" ([ordered]@{ b = 3 }) | Should -BeExactly "{`n    `"b`": 3 // two`n}`n"
+    }
     It 'refuses a file that isn''t a JSON object' {
         { Merge-KitJsonText '{ "a": ' ([ordered]@{ b = 1 }) } | Should -Throw "it isn't JSON*"
         { Merge-KitJsonText '[1]' ([ordered]@{ b = 1 }) } | Should -Throw 'it is no JSON object'

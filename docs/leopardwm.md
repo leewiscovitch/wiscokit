@@ -16,7 +16,9 @@ config from the kit's data and starts it at sign-in, when the kit's key `leopard
 
 ## Installing it
 
-Two steps: the program once per machine, in an elevated prompt; the rest by the apply, in a normal one.
+Two steps: the program once per machine, in an elevated prompt; the rest by the apply, in a normal one. The elevated one
+may be PowerShell 7 or Windows PowerShell 5.1: `kitx` is in both ([shell.md](shell.md) "`kitx` outside pwsh"; a window
+opened after the apply that brought it).
 
 ```powershell
 # run in PowerShell as administrator (once a machine, and once a new pinned version)
@@ -87,8 +89,8 @@ An action the kit binds loses its LeopardWM default chord, so a default the kit 
 `%APPDATA%\leopardwm\config\config.toml`, the whole file, made by chezmoi from:
 
 - the `[hotkeys]` of `keys/leopardwm.json` (`kitx keys render` writes them to `home/.chezmoitemplates/leopardwm-hotkeys.toml`)
-- the `[layout]` of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.layout`), each key written as it stands
-  ("One window, then two" below)
+- the `[behavior]`, `[gestures]` and `[layout]` of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm`), each key
+  written as it stands ("The wheel and the empty workspaces", "One window, then two" below)
 - the window rules of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.window_rules`), each written as
   `[[window_rules]]` with its keys (`match_executable`, `match_class`, `match_title`, `action`: `float`, `ignore`,
   `tile`)
@@ -96,6 +98,26 @@ An action the kit binds loses its LeopardWM default chord, so a default the kit 
 
 **LeopardWM's Settings window writes this file too.** The next `chezmoi apply` puts the kit's back (`chezmoi diff`
 shows it first). A change that is to stay goes into the kit's data.
+
+### The wheel and the empty workspaces
+
+Hold Mod (Ctrl+Alt) and turn the mouse wheel: up is the workspace above, down the one below, as Mod+Up / Down.
+Workspaces with no window are passed over.
+
+| | Kit | LeopardWM's default | |
+|---|---|---|---|
+| `[gestures]` `scroll_up` | `workspace_prev` | `focus_next` | the wheel with Mod held |
+| `[gestures]` `scroll_down` | `workspace_next` | `focus_prev` | |
+| `[behavior]` `skip_empty_workspaces` | `true` | `false` | for the wheel, Mod+Up / Down and Mod+Shift+Left / Right |
+
+- **To an empty workspace:** Mod+1 to Mod+9 (each screen has nine). Mod+Shift+1 to 9 moves the window there, and
+  Mod+Shift+Up / Down to the next one, empty or not; you stay where you are. The number keys are LeopardWM's
+  defaults, not in the kit's `[hotkeys]`: it adds every default whose chord and action the file doesn't use.
+- With windows on one workspace only, the wheel does nothing. After the last one it starts again at the first.
+- A minimized window counts as a window; one pinned to every workspace doesn't.
+- `chezmoi apply` has a running LeopardWM read the config again (`lwm reload`); no restart is needed.
+
+This is from 0.4.7's source and README; it was not tried at a desktop.
 
 ### One window, then two
 

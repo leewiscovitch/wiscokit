@@ -6,6 +6,7 @@ Import-Module (Join-Path $PSScriptRoot 'Block.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Pkg.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Sign.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Machine.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Wt.psm1')
 
 function ConvertTo-KitRow([string]$Name, [string]$State, [string]$Detail) {
     [pscustomobject]@{ Name = $Name; State = $State; Detail = $Detail }
@@ -183,6 +184,7 @@ function Get-KitDoctorRow {
 
     foreach ($r in Get-KitToolRow -Data $d) { $rows.Add($r) }
     foreach ($r in Get-KitMachineToolRow -Data $d) { $rows.Add($r) }
+    if ($IsWindows) { $rows.Add((Get-KitWtProfileRow -Data $d)) }
     $rows.Add((Get-KitSecretsRow -Data $d))
     foreach ($r in Get-KitSignRow -Data $d) { $rows.Add($r) }
 

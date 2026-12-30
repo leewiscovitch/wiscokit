@@ -19,7 +19,7 @@ tool that isn't installed is passed over without a word (`kitx doctor` names it,
 | zoxide | `z`, `zi`; `cd` stays `cd` | the same |
 | fzf | Ctrl+T a file at the cursor, Alt+C go to a folder, Alt+R a history line (only with `atuin = "off"`): PSReadLine handlers in `fzf.ps1`, no module | fzf's own `fzf --bash`: Ctrl+T, Alt+C, and Ctrl+R only with `atuin = "off"` |
 | aliases | functions `ll` (`eza -l`), `la` (`eza -la`), `lt` (`eza --tree`) when eza is there; `bat`, `fd` for Debian's `batcat`, `fdfind`; `ls` and `cat` stay as they are | the same, as aliases |
-| `kitx` | a function running `tools/kitx.ps1` of the kit's clone | `~/.local/bin/kitx` (a file, also for scripts) |
+| `kitx` | a function running `tools/kitx.ps1` of the kit's clone; on Windows also `~/.local/bin/kitx.cmd`, for every other shell ("`kitx` outside pwsh" below) | `~/.local/bin/kitx` (a file, also for scripts) |
 | atuin | only with `atuin = "init"`: `atuin init powershell --disable-up-arrow` | only with `atuin = "init"`: `atuin init bash --disable-up-arrow`, after Starship |
 | a site's parts | `~/.config/wiscokit/site.d/*.ps1`, last, in name order (ordinal: digits, capitals, small letters); one that fails says `wiscokit: load site.d/<file>: <the cause>` and the rest still load | `site.d/*.sh`, last, in name order |
 
@@ -33,6 +33,27 @@ tool that isn't installed is passed over without a word (`kitx doctor` names it,
 
 With `site`, a site's own hook (in `site.d` or its own marked block) binds what it wants. The up arrow is never
 atuin's here: in pwsh it moves through the prediction list, which atuin's up-arrow binding would take away.
+
+## `kitx` outside pwsh (Windows)
+
+The function is only in the kit's PowerShell 7. For Windows PowerShell 5.1 and `cmd`, elevated or not, the apply
+writes `~/.local/bin/kitx.cmd`, which runs `tools/kitx.ps1` in `pwsh`, and puts that folder on the user's PATH
+(the script `run_onchange_after_kitx-path.ps1.tmpl`; the PATH's other parts stay as written). A `.cmd`, not a
+function in 5.1's profile: Windows' default policy (`Restricted`) loads no profile there at all.
+
+- **Check,** in a new Windows PowerShell window: `kitx --help` prints the usage.
+- **By hand:** `& pwsh -NoProfile -File <the clone>\tools\kitx.ps1 <command>`.
+- **An administrator prompt opened with another account's password** has that account's PATH: `kitx` isn't there.
+- **The way back:** delete `kitx.cmd`, and take the folder out in Settings, "Edit environment variables for your
+  account", Path.
+
+## An elevated pwsh (Windows)
+
+The kit loads in "PowerShell 7 (Admin)" too, with less in it. Winget puts its portable tools (zoxide, eza, bat, fd,
+ripgrep, chezmoi) on the PATH as links. Windows lets no elevated process follow a link that was made without elevation: `The path cannot be traversed because it contains an untrusted mount point`. `kit.ps1` passes over a tool
+whose link can't be followed, as if it weren't installed: no `z`, no `ll`, no message. Starship and fzf are installed under
+`C:\Program Files`, so the prompt and the pickers are there, and `kitx` is. Run `chezmoi apply` and `kitx doctor` in a
+normal window.
 
 ## Doing it by hand
 

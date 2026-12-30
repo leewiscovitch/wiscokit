@@ -1,0 +1,24 @@
+{{- /* Windows Terminal's own settings.json (docs/terminal.md "The four PowerShells"): the fragment's profiles first,
+       PowerShell 7 the default, the other plain PowerShells hidden; taken back with terminal_profiles off. It runs
+       again when the profiles, the key or whether there is a settings.json changes: all three are in its text. A
+       settings.json that isn't JSON is left alone and stops it with a line. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and (eq .chezmoi.os "windows") $kit.desktop (lookPath "pwsh") -}}
+{{-   $local := joinPath .chezmoi.homeDir "AppData" "Local" -}}
+{{-   $there := false -}}
+{{-   range $d := list "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState" "Packages/Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe/LocalState" "Microsoft/Windows Terminal" -}}
+{{-     if stat (joinPath $local $d "settings.json") }}{{ $there = true }}{{ end -}}
+{{-   end -}}
+# wiscokit: Windows Terminal's profiles (from home/.chezmoiscripts/run_onchange_after_wt-profiles.ps1.tmpl)
+# profiles: {{ .kit_terminal_profiles | toJson | sha256sum }}
+# settings.json there: {{ ternary "yes" "no" $there }}
+Set-StrictMode -Version Latest
+$env:LOCALAPPDATA = '{{ $local | replace "'" "''" }}'
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Wt.psm1" | replace "'" "''" }}'
+if (-not (Get-KitWtSettingsPath)) {
+    'wiscokit: windows terminal: no settings.json yet: start it once, then chezmoi apply'
+    exit 0
+}
+Invoke-KitWtProfile{{ if ne $kit.terminal_profiles "on" }} -Remove{{ end }}
+exit 0
+{{- end }}

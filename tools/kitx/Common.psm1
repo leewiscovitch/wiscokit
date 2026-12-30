@@ -48,4 +48,31 @@ function Copy-KitUrl {
     }
 }
 
-Export-ModuleMember -Function Stop-Kit, Get-KitRoot, Get-KitChezmoi, Get-KitData, Copy-KitUrl
+function Get-KitPathWith {
+    # A PATH's text with $Dir added at its end, every part it has kept as written (%NAME% too); nothing when $Dir is on it.
+    param([AllowEmptyString()][string]$Path, [Parameter(Mandatory)][string]$Dir)
+    $parts = @($Path -split ';' | Where-Object { $_ })
+    foreach ($p in $parts) {
+        $full = [regex]::Replace($p, '%([^%]+)%', { param($m) $v = [Environment]::GetEnvironmentVariable($m.Groups[1].Value); if ($null -ne $v) { $v } else { $m.Value } })
+        if ($full.TrimEnd('\', '/') -eq $Dir.TrimEnd('\', '/')) { return }
+    }
+    (@($parts) + $Dir) -join ';'
+}
+
+function Add-KitUserPath {
+    # $Dir on the user's PATH in the registry (HKCU\$SubKey), the value's kind and its %NAME% parts kept; a line when it changed.
+    param([Parameter(Mandatory)][string]$Dir, [string]$SubKey = 'Environment')
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($SubKey, $true)
+    if (-not $k) { throw "no key HKCU\$SubKey" }
+    try {
+        $new = Get-KitPathWith -Path ([string]$k.GetValue('Path', '', 'DoNotExpandEnvironmentNames')) -Dir $Dir
+        if (-not $new) { return }
+        $kind = if ($k.GetValueNames() -contains 'Path') { $k.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
+        $k.SetValue('Path', $new, $kind)
+    } finally { $k.Dispose() }
+    # .NET tells the running programs that the environment changed when it writes a variable: this one is never there.
+    [Environment]::SetEnvironmentVariable('WISCOKIT_NONE', $null, 'User')
+    "$Dir is on the user's PATH (a new shell sees it)"
+}
+
+Export-ModuleMember -Function Stop-Kit, Get-KitRoot, Get-KitChezmoi, Get-KitData, Copy-KitUrl, Get-KitPathWith, Add-KitUserPath

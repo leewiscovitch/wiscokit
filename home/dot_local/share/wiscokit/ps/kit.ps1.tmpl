@@ -36,9 +36,18 @@ $kitCache = [IO.Path]::Combine($HOME, '.cache/wiscokit')
 $kitPathDirs = @($env:PATH.Split([IO.Path]::PathSeparator) | Where-Object { $_ })
 $kitExts = if ($IsWindows) { @('.exe') } else { @('') }   # the tools are programs, never scripts
 $kitTool = {
-    # the tool's full path, or nothing
+    # the tool's full path, or nothing. A link that can't be followed is passed over: an elevated Windows shell may
+    # not follow the links winget made without elevation ("untrusted mount point"), and the program wouldn't start.
     param([string]$Name)
-    foreach ($d in $kitPathDirs) { foreach ($e in $kitExts) { $f = [IO.Path]::Combine($d, "$Name$e"); if ([IO.File]::Exists($f)) { return $f } } }
+    foreach ($d in $kitPathDirs) {
+        foreach ($e in $kitExts) {
+            $f = [IO.Path]::Combine($d, "$Name$e")
+            if (-not [IO.File]::Exists($f)) { continue }
+            $i = [IO.FileInfo]::new($f)
+            if ($i.LinkTarget) { try { $null = $i.ResolveLinkTarget($true) } catch { continue } }
+            return $f
+        }
+    }
 }
 # this file's own time: a new kit.ps1 (another way of making the kept code) makes the kept files again
 $kitSelf = [IO.File]::GetLastWriteTimeUtc($PSCommandPath).Ticks

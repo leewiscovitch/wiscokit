@@ -20,6 +20,7 @@ usage: kitx <command> [args]
   status               what changed since the last apply, and who changed it
   pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
   wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
+  wt-profiles [--dry] [--remove] [--path <settings.json>]  Windows Terminal: the kit's four PowerShells, 7 the default
   keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
   sign [--thumbprint <t>] [--timestamp <url>] [--dry] | --profile [--yes] | --check   signed copies (docs/signing.md)
   wezterm take <yyyy-mm-dd> [--dir <folder>]   the day's nightly checked, its pins printed (docs/wezterm-nightly.md)
@@ -127,22 +128,22 @@ function Invoke-PkgCommand {
     exit $rc
 }
 
-function Invoke-WtActionsCommand([string[]]$Argv) {
+function Read-WtOption([string]$Name, [string[]]$Argv) {
+    # The options wt-actions and wt-profiles share, as the parameters of their functions.
     $dry = $false; $remove = $false; $path = $null
     for ($i = 0; $i -lt $Argv.Count; $i++) {
         switch ($Argv[$i]) {
-            '--help' { 'usage: kitx wt-actions [--dry] [--remove] [--path <settings.json>]'; exit 0 }
+            '--help' { "usage: kitx $Name [--dry] [--remove] [--path <settings.json>]"; exit 0 }
             '--dry' { $dry = $true }
             '--remove' { $remove = $true }
             '--path' {
-                if ($i + 1 -ge $Argv.Count) { Stop-Kit 'run wt-actions' '--path needs a file' 2 }
+                if ($i + 1 -ge $Argv.Count) { Stop-Kit "run $Name" '--path needs a file' 2 }
                 $path = $Argv[++$i]
             }
-            default { Stop-Kit 'run wt-actions' "no option '$($Argv[$i])'" 2 }
+            default { Stop-Kit "run $Name" "no option '$($Argv[$i])'" 2 }
         }
     }
-    Invoke-KitWtAction -Path $path -Dry:$dry -Remove:$remove
-    exit 0
+    @{ Path = $path; Dry = $dry; Remove = $remove }
 }
 
 function Invoke-KeysCommand([string[]]$Argv) {
@@ -317,7 +318,8 @@ switch ($Command) {
     'doctor' { Invoke-DoctorCommand $Rest }
     'status' { Invoke-StatusCommand $Rest }
     'pkg' { Invoke-PkgCommand $Rest }
-    'wt-actions' { Invoke-WtActionsCommand $Rest }
+    'wt-actions' { if ($Rest -contains '--help') { Read-WtOption $Command $Rest }; $o = Read-WtOption $Command $Rest; Invoke-KitWtAction @o; exit 0 }
+    'wt-profiles' { if ($Rest -contains '--help') { Read-WtOption $Command $Rest }; $o = Read-WtOption $Command $Rest; Invoke-KitWtProfile @o; exit 0 }
     'keys' { Invoke-KeysCommand $Rest }
     'sign' { Invoke-SignCommand $Rest }
     'wezterm' { Invoke-WezTermCommand $Rest }

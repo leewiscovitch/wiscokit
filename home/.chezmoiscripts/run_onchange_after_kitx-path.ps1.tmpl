@@ -1,0 +1,13 @@
+{{- /* ~/.local/bin on the user's PATH, where kitx.cmd is: kitx then works in Windows PowerShell 5.1 and cmd too
+       (docs/shell.md "kitx outside pwsh"). Only for the user's real home: a test's throwaway one is passed over. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and (eq .chezmoi.os "windows") (lookPath "pwsh") -}}
+# wiscokit: kitx on the PATH (from home/.chezmoiscripts/run_onchange_after_kitx-path.ps1.tmpl)
+Set-StrictMode -Version Latest
+$dir = [IO.Path]::GetFullPath('{{ joinPath .chezmoi.homeDir ".local" "bin" | replace "'" "''" }}')
+$real = [IO.Path]::GetFullPath([IO.Path]::Combine([Environment]::GetFolderPath('UserProfile'), '.local', 'bin'))
+if ($dir -ne $real) { "wiscokit: kitx: $dir isn't the user's own home: the PATH stays"; exit 0 }
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Common.psm1" | replace "'" "''" }}'
+Add-KitUserPath -Dir $dir | ForEach-Object { "wiscokit: kitx: $_" }
+exit 0
+{{- end }}

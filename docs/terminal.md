@@ -8,9 +8,9 @@ both open the kit's pwsh ([shell.md](shell.md)). Nothing of this is written with
 |---|---|
 | `home/dot_config/wezterm/wezterm.lua.tmpl` | WezTerm's config: font, scheme, little chrome, the keys from `keys.lua`, then `site.lua` |
 | `home/dot_config/wezterm/keys.lua` | the leader and the bindings (generated from `keys/wezterm.json` by `kitx keys render`) |
-| `home/AppData/Local/Microsoft/Windows Terminal/Fragments/wiscokit/kit.json.tmpl` | Windows Terminal's fragment: one profile and one scheme |
+| `home/AppData/Local/Microsoft/Windows Terminal/Fragments/wiscokit/kit.json.tmpl` | Windows Terminal's fragment: the four PowerShell profiles and one scheme |
 | `home/.chezmoidata/schemes.json` | the three schemes the kit knows, the colours as Windows Terminal ships them |
-| `tools/kitx/Wt.psm1` | `kitx wt-actions`: Shift+Enter in Windows Terminal's own `settings.json` |
+| `tools/kitx/Wt.psm1` | `kitx wt-profiles` and `kitx wt-actions`: the default profile, the hidden ones and Shift+Enter in Windows Terminal's own `settings.json` |
 
 ## WezTerm
 
@@ -72,15 +72,57 @@ failed, show-keys still exits 0 but prints WezTerm's defaults (no leader line).
 
 ## Windows Terminal
 
-**The fragment** `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` adds a profile
-**"PowerShell (kit)"** (`pwsh.exe -NoLogo`) with the kit's font and scheme, and the scheme itself. Windows Terminal
-reads fragments when it starts: the profile is in the drop-down of a new window. A fragment can't change the defaults
-or other profiles (Microsoft's documentation on fragments), so the kit's font and scheme are only on its own
-profile. **Making it the default profile is by hand:** Settings → Startup → Default profile → "PowerShell (kit)" →
-Save (not tried on the test machine).
+**The fragment** `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` adds the kit's profiles,
+each with the kit's font and scheme, and the scheme itself. Windows Terminal reads it when it starts and whenever its
+`settings.json` changes.
+
+### The four PowerShells
+
+| In the menu | Runs | |
+|---|---|---|
+| **PowerShell 7** | `pwsh.exe -NoLogo` | the default: a new window, a new tab |
+| **PowerShell 7 (Admin)** | the same, elevated | a dark red tab |
+| **Windows PowerShell 5.1** | `powershell.exe` | no kit in it, but `kitx` ([shell.md](shell.md)) |
+| **Windows PowerShell 5.1 (Admin)** | the same, elevated | a dark red tab |
+
+- They are data: `home/.chezmoidata/terminal-profiles.json`.
+- **An Admin entry asks for consent and opens a window of its own:** Windows Terminal never has elevated and normal
+  tabs in one window. On an account without administrator rights Windows asks for another account's password, and
+  that account may have no `pwsh` (the Store's is per user).
+- **PowerShell 7 is found on the PATH,** so the Store's and the MSI's both work; with both, the MSI's comes first.
+- What the kit's profile does in an elevated PowerShell 7: [shell.md](shell.md) "An elevated pwsh".
+
+**What goes into `settings.json`.** A fragment can add profiles, but the default is not its to set, and a profile the
+file already lists has its own `hidden` there, which wins over a fragment's. So the apply runs
+`kitx wt-profiles`, which changes these keys and nothing else:
+
+- the four entries first in `profiles.list` (guid, name, `source`, `hidden`; the rest stays in the fragment);
+- `defaultProfile`: PowerShell 7;
+- `"hidden": true` on every other profile that only starts a PowerShell: Windows Terminal's own "Windows
+  PowerShell", the "PowerShell" it generates, "PowerShell (kit)" of older kits, and one made by hand that runs
+  `pwsh` or `powershell` with no argument. One that runs something in it (`-File`, `-Command`) stays, as do WSL, cmd
+  and the rest. Nothing is deleted.
+
+```powershell
+# a normal PowerShell; the apply does the second one by itself
+kitx wt-profiles --dry       # says each change, changes nothing
+kitx wt-profiles             # a second run says "nothing to change"
+kitx wt-profiles --remove    # the default as before, what it hid shown again, its four entries out
+```
+
+- Comments, encoding and line ends are kept. The file as it was is kept beside it
+  (`settings.json.wiscokit-<UTC time>.bak`), and what was changed in `settings.json.wiscokit-profiles.json`, which
+  `--remove` reads. A file that isn't JSON is left alone: one line, exit 1.
+- **Another default, or one shown again, is yours to choose** in Windows Terminal's Settings: the apply runs the command again only
+  when the kit's list, the key or the presence of `settings.json` changes. `kitx doctor`'s row
+  `terminal profiles` then says `warn`, which doesn't fail it.
+- **For good:** `terminal_profiles = "off"` under `[data.kit]` in chezmoi's config, then `chezmoi apply`: it runs
+  `--remove`, and the fragment has the one profile "PowerShell (kit)" again.
+- Windows Terminal never started: there is no `settings.json`, and the apply says so. Start it once, apply again.
+- By hand: Settings → Startup → Default profile; and on each profile's page "Hide profile from dropdown".
 
 **Shift+Enter** — `kitx wt-actions` puts one action and its key into Windows Terminal's own `settings.json`
-(a fragment can't carry actions):
+(a fragment can't bind a key):
 
 ```json
 { "command": { "action": "sendInput", "input": "\u001b\r" }, "id": "User.wiscokit.newline" }
@@ -160,7 +202,7 @@ from winget, Windows Terminal 1.25.3551 from the Store:
   | Leader Ctrl+a: pwsh's Ctrl+a, the whole line selected | ![](img/terminal-wezterm-ctrl-a.png) |
 
   Leader 1 went to tab 1, Leader n and p wrapped round, Leader x closed a pane with no question (pwsh idle).
-- Windows Terminal: "PowerShell (kit)" opened with the kit's scheme and font ![](img/terminal-wt-profile.png)
+- Windows Terminal: "PowerShell (kit)" (the kit's one profile then) opened with the kit's scheme and font ![](img/terminal-wt-profile.png)
 - `kitx wt-actions` on the real `settings.json`: `--dry`, the add, a second run ("nothing to change"), `--remove`,
   the add again; Shift+Enter in pwsh then added a line ![](img/terminal-wt-shift-enter.png)
 - VS Code's terminal with the font's name set by hand ![](img/terminal-vscode-font.png)
@@ -171,4 +213,5 @@ The tests (`tests/Terminal.Tests.ps1`) load the config in WezTerm itself where i
 [wezterm-nightly.md](wezterm-nightly.md), on both runners) and check every binding through `show-keys`; render the fragment for two sets of data;
 refuse an unknown scheme; leave both out with `desktop = false`; and run `kitx wt-actions` on a copy of a fresh
 `settings.json` (with a comment of its own, CRLF): the add once, its backup, `--dry`, `--remove` back to the
-original, a file without the lists, a conflict, a missing file.
+original, a file without the lists, a conflict, a missing file. `kitx wt-profiles` is tested the
+same way, on a file with a hand-made Admin profile, WSL, a profile that runs a script, and comments.
