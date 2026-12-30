@@ -27,10 +27,10 @@
     },
     {
       "name": "leopardwm",
-      "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.4.6/LeopardWM-0.4.6-x86_64-windows.zip",
-      "version": "0.4.6",
-      "sha256": "2f700eed3e679522866c3827780213602797282401b1bc158f42caba27e0bf1a",
-      "dir": "LeopardWM-0.4.6-x86_64-windows",
+      "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.4.7/LeopardWM-0.4.7-x86_64-windows.zip",
+      "version": "0.4.7",
+      "sha256": "69599f36cb2c371459dbf2510ae1e714a4f5f6571a2cb8015b5205b59354fdb8",
+      "dir": "LeopardWM-0.4.7-x86_64-windows",
       "into": "LeopardWM",
       "exe": "leopardwm.exe",
       "link": "LeopardWM",
@@ -40,10 +40,10 @@
       "desktop": true,
       "scope": "machine",
       "files": {
-        "leopardwm.exe": "98d406b27cde59d135098d18059802945d6411dc05bb141989b6b3e969be927b",
-        "lwm.exe": "0b83e4885af8c459de2d2af9b477b2f55d21102c665dcaaff1b440f18e775627",
-        "leopardwm-watchdog.exe": "bdfa52e1bd6c02ac4ce0cc705dbd66938d0038543891db529c8f6a12e271951b",
-        "leopardwm-cli.exe": "3ae322215eb10421ba37f1728ae256c329aaa750ca294ccf217f2b39f7efb2d2"
+        "leopardwm.exe": "ba7d34b72f379d0d7a36377002aaabc04a7ad49185cc153cf5c2a13c27f1c844",
+        "lwm.exe": "f05927e0afbb9140258fdccbf79e9ffb9f942f0937559975557085eb3ca43551",
+        "leopardwm-watchdog.exe": "a030d58f3cf978d10d2af4a966a43dd0fd4d42b4aa9461eccfea309f2da96d41",
+        "leopardwm-cli.exe": "54ede58ac4b8199ba4bbd8e67006b4082808a601f3aab211dc65579c3d332d2b"
       },
       "exclude": [
         "leopardwm.exe"

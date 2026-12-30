@@ -87,6 +87,8 @@ An action the kit binds loses its LeopardWM default chord, so a default the kit 
 `%APPDATA%\leopardwm\config\config.toml`, the whole file, made by chezmoi from:
 
 - the `[hotkeys]` of `keys/leopardwm.json` (`kitx keys render` writes them to `home/.chezmoitemplates/leopardwm-hotkeys.toml`)
+- the `[layout]` of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.layout`), each key written as it stands
+  ("One window, then two" below)
 - the window rules of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.window_rules`), each written as
   `[[window_rules]]` with its keys (`match_executable`, `match_class`, `match_title`, `action`: `float`, `ignore`,
   `tile`)
@@ -94,6 +96,27 @@ An action the kit binds loses its LeopardWM default chord, so a default the kit 
 
 **LeopardWM's Settings window writes this file too.** The next `chezmoi apply` puts the kit's back (`chezmoi diff`
 shows it first). A change that is to stay goes into the kit's data.
+
+### One window, then two
+
+The first window on an empty workspace fills the screen; the second makes it half and half. Two settings do it:
+
+| `[layout]` | Kit | LeopardWM's default | |
+|---|---|---|---|
+| `single_column_full_width` | `true` | `false` | a row's only column fills it (0.4.7 and later) |
+| `default_width_preset` | `2` | `1` | a new column opens at the second of `width_presets`: 1/2, not 1/3 |
+| `width_presets` | `[0.333, 0.5, 0.667]` | the same | written out so the `2` above always means a half |
+
+- The full width is only shown, never saved: the column keeps its own width (1/2) and has it again when a second
+  one opens. Back to one column, it fills again. A third column is a half too, and the strip scrolls.
+- Minimized and floating windows don't count: one window beside a minimized one fills the screen.
+- A width set by hand on the only column (Mod+R, a drag of its edge) stays until a column opens or closes, or
+  LeopardWM restarts.
+- A column already open keeps the width it had: one opened before the setting is still 1/3 beside a second one.
+  Mod+R changes it, or close and open the window.
+- `single_column_full_width` is in the config file only: the Settings window has no switch for it.
+- **0.4.6 and older ignore it:** an unknown key is a line in the log and in `lwm doctor`, the rest of the config is
+  read as always. So an apply before the new program is installed breaks nothing; new columns are 1/2 already.
 
 ## A work machine
 
@@ -113,11 +136,35 @@ administrator prompts. An endpoint product may read the hooks as a keylogger eve
 
 ## A newer version
 
-1. Read upstream's release notes. Download its `LeopardWM-<v>-x86_64-windows.zip` on a machine that isn't the target,
-   take the zip's SHA-256 and each `.exe`'s SHA-256 from inside it.
+1. Read upstream's release notes, and what changed in its source between the two tags (`git diff v<old> v<new>`):
+   nothing new that reaches the network, starts by itself, writes elsewhere or records keys. Download its `LeopardWM-<v>-x86_64-windows.zip` on a machine that isn't the target,
+   take the zip's SHA-256 (the same as in the release's `checksums.txt` and in GitHub's API, the asset's `digest`)
+   and each `.exe`'s SHA-256 from inside it. Nothing of the zip is run.
 2. `packages/windows.json`: `version`, `url`, `sha256`, `dir`, every `files` entry.
 3. Read the README's hotkey table against `keys/leopardwm.json` (renamed actions, new defaults that clash).
-4. On each machine, `lwm stop` and `kitx leopardwm install` as administrator; then `chezmoi apply`.
+4. On each machine, the clone first, because the pin is read from it:
+
+```powershell
+# a normal PowerShell
+chezmoi git pull      # the new pin; changes nothing else yet
+lwm stop
+```
+
+```powershell
+# run in PowerShell as administrator
+kitx leopardwm install
+```
+
+```powershell
+# a normal PowerShell
+chezmoi apply
+lwm run               # LeopardWM again, without a sign-out
+lwm --version
+```
+
+**Back to the version before** (it stopped working, Defender took it): the same three blocks, with
+`chezmoi git -- checkout <the kit's commit before the new pin>` in place of `chezmoi git pull`. The kit then stays at
+that commit until `chezmoi git -- checkout main`.
 
 ## The way back
 

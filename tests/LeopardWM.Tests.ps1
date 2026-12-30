@@ -74,6 +74,11 @@ Describe 'the config made from the data' {
         $r.Out | Should -Match '(?m)^\[hotkeys\]$'
         $r.Out | Should -Not -Match 'window_rules'
     }
+    It 'lets a lone column fill the screen and opens new ones at half (<_>)' -ForEach 'homelab', 'work' {
+        $r = LwmConfig (Config $_)
+        $r.Code | Should -Be 0
+        $r.Out | Should -Match '(?m)^\[layout\]\ndefault_width_preset = 2\nsingle_column_full_width = true\nwidth_presets = \[0\.333,0\.5,0\.667\]\n\n\[hotkeys\]$'
+    }
     It 'adds work''s window rules with profile work only' {
         $r = LwmConfig (Config 'work')
         $r.Code | Should -Be 0

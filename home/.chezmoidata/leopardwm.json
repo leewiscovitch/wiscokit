@@ -1,5 +1,10 @@
 {
   "kit_leopardwm": {
+    "layout": {
+      "default_width_preset": 2,
+      "single_column_full_width": true,
+      "width_presets": [0.333, 0.5, 0.667]
+    },
     "window_rules": []
   }
 }

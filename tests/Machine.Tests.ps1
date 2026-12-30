@@ -234,4 +234,7 @@ Describe 'LeopardWM''s pins' {
         $script:l.url | Should -Match "^https://github\.com/jcardama/LeopardWM/releases/download/v$v/LeopardWM-$v-x86_64-windows\.zip$"
         $script:l.dir | Should -Be "LeopardWM-$($script:l.version)-x86_64-windows"
     }
+    It 'is new enough for single_column_full_width (0.4.7), which the kit''s config sets' {
+        [version]$script:l.version | Should -BeGreaterOrEqual ([version]'0.4.7')
+    }
 }
