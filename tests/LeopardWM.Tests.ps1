@@ -79,6 +79,17 @@ Describe 'the config made from the data' {
         $r.Code | Should -Be 0
         $r.Out | Should -Match '(?m)^\[layout\]\ndefault_width_preset = 2\nsingle_column_full_width = true\nwidth_presets = \[0\.333,0\.5,0\.667\]\n\n\[hotkeys\]$'
     }
+    It 'has the wheel walk the workspaces, the empty ones passed over (<_>)' -ForEach 'homelab', 'work' {
+        $r = LwmConfig (Config $_)
+        $r.Code | Should -Be 0
+        $r.Out | Should -Match '(?m)^\[behavior\]\nskip_empty_workspaces = true$'
+        $r.Out | Should -Match '(?m)^\[gestures\]\nscroll_down = "workspace_next"\nscroll_up = "workspace_prev"$'
+    }
+    It 'leaves the number keys to LeopardWM''s defaults: none of the kit''s chords or actions takes one' {
+        $r = LwmConfig (Config 'homelab')
+        $r.Out | Should -Not -Match '(?m)^"Ctrl\+Alt\+(Shift\+)?[1-9]"'
+        $r.Out | Should -Not -Match 'switch_workspace_|move_to_workspace_[1-9]|(?m)^disabled'
+    }
     It 'adds work''s window rules with profile work only' {
         $r = LwmConfig (Config 'work')
         $r.Code | Should -Be 0

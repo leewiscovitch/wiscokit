@@ -1,5 +1,12 @@
 {
   "kit_leopardwm": {
+    "behavior": {
+      "skip_empty_workspaces": true
+    },
+    "gestures": {
+      "scroll_down": "workspace_next",
+      "scroll_up": "workspace_prev"
+    },
     "layout": {
       "default_width_preset": 2,
       "single_column_full_width": true,
