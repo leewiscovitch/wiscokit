@@ -39,13 +39,16 @@ Describe 'the key plain_console' {
 
 Describe 'the apply''s script' {
     BeforeAll {
-        $script:t = Join-Path $script:root 'home/.chezmoiscripts/run_onchange_after_console.ps1.tmpl'
+        # Windows gives every new process its own ProgramFiles: a copy of the template reads the test's variable instead.
+        $text = Get-Content -Raw (Join-Path $script:root 'home/.chezmoiscripts/run_onchange_after_console.ps1.tmpl')
+        $text | Should -Match ([regex]::Escape('(env "ProgramFiles")'))
+        $script:t = Join-Path $script:tmp 'console.ps1.tmpl'
+        Set-Content -LiteralPath $script:t -Value $text.Replace('(env "ProgramFiles")', '(env "KIT_TEST_PROGRAMS")')
         $script:with = Join-Path $script:tmp 'with'; $script:none = Join-Path $script:tmp 'none'
         New-Item -ItemType Directory (Join-Path $script:with 'LeopardWM'), $script:none | Out-Null
         Set-Content (Join-Path $script:with 'LeopardWM/lwm.exe') ''
         function script:Script([string]$Programs, [string]$Cfg) {
-            $was = $env:ProgramFiles
-            try { $env:ProgramFiles = $Programs; Cz $Cfg '--file', $script:t } finally { $env:ProgramFiles = $was }
+            try { $env:KIT_TEST_PROGRAMS = $Programs; Cz $Cfg '--file', $script:t } finally { $env:KIT_TEST_PROGRAMS = $null }
         }
     }
     It 'is Windows'' only' -Skip:$IsWindows {
