@@ -29,7 +29,7 @@ kitx leopardwm install
 ```powershell
 # a normal PowerShell
 chezmoi apply                     # the config, and autostart at sign-in
-kitx doctor                       # rows leopardwm, leopardwm running, leopardwm exclusion
+kitx doctor                       # rows leopardwm, leopardwm running, leopardwm exclusion, plain console
 ```
 
 What `kitx leopardwm install` does, in this order, stopping at the first fault:
@@ -91,7 +91,7 @@ An action the kit binds loses its LeopardWM default chord, so a default the kit 
 - the `[hotkeys]` of `keys/leopardwm.json` (`kitx keys render` writes them to `home/.chezmoitemplates/leopardwm-hotkeys.toml`)
 - the `[behavior]`, `[gestures]` and `[layout]` of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm`), each key
   written as it stands ("The wheel and the empty workspaces", "One window, then two" below)
-- the window rules of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.window_rules`), each written as
+- the window rules of `home/.chezmoidata/leopardwm.json` (`kit_leopardwm.window_rules`; "Script windows" below), each written as
   `[[window_rules]]` with its keys (`match_executable`, `match_class`, `match_title`, `action`: `float`, `ignore`,
   `tile`)
 - with profile `work`, also `home/.chezmoidata/leopardwm-work.json`'s rules (`kit_leopardwm_work`)
@@ -139,6 +139,45 @@ The first window on an empty workspace fills the screen; the second makes it hal
 - `single_column_full_width` is in the config file only: the Settings window has no switch for it.
 - **0.4.6 and older ignore it:** an unknown key is a line in the log and in `lwm doctor`, the rest of the config is
   read as always. So an apply before the new program is installed breaks nothing; new columns are 1/2 already.
+
+### Script windows
+
+A script or a scheduled task often opens a console window for a second. Tiled, it makes a second column, and the
+window that filled the screen jumps to half and back. Two settings together stop that:
+
+| | Kit | Without it |
+|---|---|---|
+| a window rule: `match_class = "^ConsoleWindowClass$"`, `action = "ignore"` | the plain console window is never tiled | LeopardWM skips it only while its title is a path ending in `.exe`; with a real title and the focus it is tiled |
+| Windows' default terminal application (this user's) | Windows Console Host, the plain console | Windows Terminal or "Let Windows decide": script windows open in Windows Terminal, and no rule can tell them from your own |
+
+- **Windows Terminal opened by its own name stays as it is:** from the Start menu, the taskbar or `wt`, tiled, with the kit's
+  profiles. WezTerm too.
+- **A console program started directly gets the plain window, and that floats:** `cmd` or `pwsh` from Win+R, "Windows PowerShell"
+  from the Start menu, a double-clicked `.bat`. Mod+arrows don't reach it; Alt+Tab does.
+- It may still take the focus for its second, and lies over the other windows; they don't move.
+- **The key:** `plain_console` in `[data.kit]`, `on` by default. It acts only with `leopardwm = "on"` and LeopardWM
+  installed; otherwise the apply leaves the default terminal alone, or puts it back if the kit had set it.
+  The rule is written either way.
+
+```powershell
+# a normal PowerShell; the apply does the second one by itself
+kitx console --dry        # says what it would change
+kitx console              # a second run says "nothing to change"
+kitx console --remove     # the default terminal as it was before the kit
+```
+
+What it writes: `DelegationConsole` and `DelegationTerminal` under `HKCU\Console\%%Startup`, both
+`{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}`. The values it found are kept under `HKCU\Software\wiscokit\Console`, which
+`--remove` reads. New console windows follow at once; open ones stay.
+
+- **By hand:** Windows Terminal, Settings → Startup → Default terminal application → Windows Console Host. A choice made there
+  later stays: the apply runs the command again only when its keys or LeopardWM's presence change, and `kitx doctor`'s row
+  `plain console` says `warn`, which doesn't fail it.
+- **For good:** `plain_console = "off"` under `[data.kit]` in chezmoi's config, then `chezmoi apply`: it runs `--remove`.
+- **Check:** with one window filling the screen, Win+R, `cmd /c timeout 3`: a plain black window for three seconds, and
+  the window behind it doesn't move.
+
+The rule and the filter are from 0.4.7's source.
 
 ## A work machine
 
@@ -201,7 +240,8 @@ reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v LeopardWM /f   
 Remove-Item -Recurse $env:APPDATA\leopardwm, $env:LOCALAPPDATA\leopardwm         # its config and logs
 ```
 
-Then `leopardwm = "off"` in chezmoi's config, so the next apply writes nothing of it.
+Then `leopardwm = "off"` in chezmoi's config, so the next apply writes nothing of it, and `chezmoi apply`: it puts the
+default terminal back ("Script windows"; by hand `kitx console --remove`).
 
 ## What goes wrong
 

@@ -32,6 +32,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | `secrets` | `off`, `bitwarden` | whether a template may call the `bw` CLI ([secrets.md](secrets.md)) |
 | `leopardwm` | `off`, `on` | LeopardWM, the scrolling tiler, on Windows ([leopardwm.md](leopardwm.md)): its config and autostart; the program itself by `kitx leopardwm install` as administrator. Default `on` with `homelab`, `off` otherwise; `work` fixes `off` |
 | `terminal_profiles` | `on`, `off` | Windows Terminal's menu: the kit's four PowerShells, PowerShell 7 the default, the other plain ones hidden ([terminal.md](terminal.md) "The four PowerShells"); `off`: one profile "PowerShell (kit)", and `settings.json` as it was. Default `on` with every profile |
+| `plain_console` | `on`, `off` | with LeopardWM on and installed: script windows open in the plain console, which it leaves alone ([leopardwm.md](leopardwm.md) "Script windows"); `off`: the default terminal as it was. Default `on` with every profile; without LeopardWM it does nothing |
 | `sign` | `false`, `true` | PowerShell files loaded from the signed copies `kitx sign` makes ([signing.md](signing.md)); default `false` |
 | `skip` | a list of `ssh`, `git`, `bash`, `powershell`, `starship`, `packages` | parts a site keeps itself: the kit writes nothing of them; default empty |
 | `terminal_font` | a font family's name | the font of both terminals ([terminal.md](terminal.md)); default `JetBrainsMono Nerd Font Mono` |
@@ -47,7 +48,7 @@ pwsh ~/src/wiscokit/tools/kitx.ps1 doctor
 | a name of one's own | nothing | the same as `homelab`; the name is only a label |
 
 A value the profile fixes may be written in the file only with the fixed value: `atuin = "init"` with `work` stops
-the apply. `sign`, `skip`, `terminal_font`, `terminal_profiles` and `scheme` are never asked: they have defaults and are set by editing
+the apply. `sign`, `skip`, `terminal_font`, `terminal_profiles`, `plain_console` and `scheme` are never asked: they have defaults and are set by editing
 the file.
 
 **A wrong value stops the apply with one line,** and nothing is written:
@@ -84,7 +85,8 @@ chezmoi 2.75 shortens a template's message to its first and last part: the kit's
 | `%APPDATA%\leopardwm\config\config.toml` | whole file, from `keys/leopardwm.json` and `home/.chezmoidata/leopardwm*.json` ([leopardwm.md](leopardwm.md)); LeopardWM's Settings window writes it too, the apply puts the kit's back | not Windows; `leopardwm = "off"` |
 | `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\wiscokit\kit.json` | whole file: the four PowerShell profiles and one scheme | not Windows; `desktop = false` |
 | Windows Terminal's `settings.json` | by key, a backup beside it, every other key and comment kept: the four profiles first in the list, `defaultProfile`, and `hidden` on the other plain PowerShells (`kitx wt-profiles`, [terminal.md](terminal.md)); a file that isn't JSON stops the apply with a line and is left as it is | not Windows; `desktop = false`; `terminal_profiles = "off"`; no such file yet |
-| the same file, Shift+Enter | never by the apply: `kitx wt-actions` adds one action and its key | until run by hand |
+| Windows' default terminal (`DelegationConsole`, `DelegationTerminal` under `HKCU\Console\%%Startup`) | both values set to the plain console, the ones before kept under `HKCU\Software\wiscokit\Console` (`kitx console`, [leopardwm.md](leopardwm.md) "Script windows") | not Windows; `leopardwm` or `plain_console` off; LeopardWM not installed |
+| the same `settings.json`, Shift+Enter | never by the apply: `kitx wt-actions` adds one action and its key | until run by hand |
 | the Linux tools (apt packages, `~/.local/bin`, `~/.local/share/fonts/wiscokit/`, stamps in `~/.local/share/wiscokit/pkg/`) | installed by the script `run_onchange_after_packages.sh.tmpl` (sudo asks once): [packages.md](packages.md) | Windows (there `winget configure`, by hand); `skip` has `packages`; not amd64 |
 
 **The marks** are the lines `# BEGIN wiscokit` and `# END wiscokit`. Only what is between them is ever replaced; every
@@ -196,7 +198,7 @@ pwsh tools/kitx.ps1 status          # chezmoi status in words, and the profiles'
    `~/.config/starship.toml`, `~/.local/bin/kitx` (Linux), `~/.local/share/wiscokit/`, `~/.cache/wiscokit/` (the
    tools' init code kept by `kit.ps1`) and `~/.config/wiscokit/` (keep `site.d` and `private-patterns` if they are
    a site's).
-   LeopardWM: [leopardwm.md](leopardwm.md) "The way back". Windows Terminal: `kitx wt-profiles --remove`, then delete
+   LeopardWM: [leopardwm.md](leopardwm.md) "The way back", and `kitx console --remove`. Windows Terminal: `kitx wt-profiles --remove`, then delete
    the folder `Fragments\wiscokit`. `kitx` for 5.1: [shell.md](shell.md) "`kitx` outside pwsh".
    VS Code: delete `keybindings.json` (or put back the `.wiscokit-*.bak` beside it) and take the kit's lines out of
    `settings.json` by hand (the names are in `home/.chezmoidata/vscode-settings.json`).

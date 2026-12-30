@@ -1,0 +1,17 @@
+{{- /* The plain console as Windows' default terminal (docs/leopardwm.md "Script windows"), in force with leopardwm and
+       plain_console on and LeopardWM installed; else taken back, which changes nothing when the kit never set it. It
+       runs again when one of the three changes. Only for the user's real home: the setting is the user's, not a folder's. */ -}}
+{{- $kit := includeTemplate "check-data" . | fromJson -}}
+{{- if and (eq .chezmoi.os "windows") $kit.desktop (lookPath "pwsh") -}}
+{{-   $lwm := false -}}
+{{-   if stat (joinPath (env "ProgramFiles") "LeopardWM" "lwm.exe") }}{{ $lwm = true }}{{ end -}}
+{{-   $on := and (eq $kit.leopardwm "on") (eq $kit.plain_console "on") $lwm -}}
+# wiscokit: the default terminal (from home/.chezmoiscripts/run_onchange_after_console.ps1.tmpl)
+# the plain console: {{ ternary "yes" "no" $on }}
+Set-StrictMode -Version Latest
+$home_ = [IO.Path]::GetFullPath('{{ .chezmoi.homeDir | replace "'" "''" }}')
+if ($home_ -ne [IO.Path]::GetFullPath([Environment]::GetFolderPath('UserProfile'))) { "wiscokit: console: $home_ isn't the user's own home: the default terminal stays"; exit 0 }
+Import-Module '{{ joinPath .chezmoi.workingTree "tools" "kitx" "Console.psm1" | replace "'" "''" }}'
+Invoke-KitConsole{{ if not $on }} -Remove{{ end }} | ForEach-Object { "wiscokit: console: $_" }
+exit 0
+{{- end }}

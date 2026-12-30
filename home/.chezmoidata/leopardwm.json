@@ -12,6 +12,8 @@
       "single_column_full_width": true,
       "width_presets": [0.333, 0.5, 0.667]
     },
-    "window_rules": []
+    "window_rules": [
+      { "action": "ignore", "match_class": "^ConsoleWindowClass$" }
+    ]
   }
 }

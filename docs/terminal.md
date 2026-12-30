@@ -121,6 +121,9 @@ kitx wt-profiles --remove    # the default as before, what it hid shown again, i
 - Windows Terminal never started: there is no `settings.json`, and the apply says so. Start it once, apply again.
 - By hand: Settings → Startup → Default profile; and on each profile's page "Hide profile from dropdown".
 
+**The default terminal application** (what opens a script's console window) is the plain console on a machine with
+LeopardWM: [leopardwm.md](leopardwm.md) "Script windows".
+
 **Shift+Enter** — `kitx wt-actions` puts one action and its key into Windows Terminal's own `settings.json`
 (a fragment can't bind a key):
 

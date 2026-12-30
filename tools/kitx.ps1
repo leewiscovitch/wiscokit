@@ -8,6 +8,7 @@ Import-Module (Join-Path $PSScriptRoot 'kitx' 'Doctor.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Status.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Pkg.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Wt.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'kitx' 'Console.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Keys.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'Sign.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'kitx' 'WezTerm.psm1') -Force
@@ -21,6 +22,7 @@ usage: kitx <command> [args]
   pkg [--dry] [vscode] the kit's packages, or VS Code's extensions (exit 1 when one couldn't be installed)
   wt-actions [--dry] [--remove] [--path <settings.json>]   Shift+Enter in Windows Terminal sends Esc+Enter
   wt-profiles [--dry] [--remove] [--path <settings.json>]  Windows Terminal: the kit's four PowerShells, 7 the default
+  console [--dry] [--remove]   the plain console as Windows' default terminal, for LeopardWM (docs/leopardwm.md)
   keys render [--dry] | check | show [<app>] [--all] | step <app> [<n>]   the cheat sheet (docs/keyboard-first.md)
   sign [--thumbprint <t>] [--timestamp <url>] [--dry] | --profile [--yes] | --check   signed copies (docs/signing.md)
   wezterm take <yyyy-mm-dd> [--dir <folder>]   the day's nightly checked, its pins printed (docs/wezterm-nightly.md)
@@ -144,6 +146,20 @@ function Read-WtOption([string]$Name, [string[]]$Argv) {
         }
     }
     @{ Path = $path; Dry = $dry; Remove = $remove }
+}
+
+function Invoke-ConsoleCommand([string[]]$Argv) {
+    $dry = $false; $remove = $false
+    foreach ($a in $Argv) {
+        switch ($a) {
+            '--help' { 'usage: kitx console [--dry] [--remove]'; exit 0 }
+            '--dry' { $dry = $true }
+            '--remove' { $remove = $true }
+            default { Stop-Kit 'run console' "no option '$a'" 2 }
+        }
+    }
+    Invoke-KitConsole -Dry:$dry -Remove:$remove
+    exit 0
 }
 
 function Invoke-KeysCommand([string[]]$Argv) {
@@ -320,6 +336,7 @@ switch ($Command) {
     'pkg' { Invoke-PkgCommand $Rest }
     'wt-actions' { if ($Rest -contains '--help') { Read-WtOption $Command $Rest }; $o = Read-WtOption $Command $Rest; Invoke-KitWtAction @o; exit 0 }
     'wt-profiles' { if ($Rest -contains '--help') { Read-WtOption $Command $Rest }; $o = Read-WtOption $Command $Rest; Invoke-KitWtProfile @o; exit 0 }
+    'console' { Invoke-ConsoleCommand $Rest }
     'keys' { Invoke-KeysCommand $Rest }
     'sign' { Invoke-SignCommand $Rest }
     'wezterm' { Invoke-WezTermCommand $Rest }

@@ -64,7 +64,7 @@ Describe 'LeopardWM''s chords' {
 }
 
 Describe 'the config made from the data' {
-    It 'holds every bound key of keys/leopardwm.json once, and no window rule (homelab)' {
+    It 'holds every bound key of keys/leopardwm.json once (homelab)' {
         $r = LwmConfig (Config 'homelab')
         $r.Code | Should -Be 0
         $d = Get-Content -Raw (Join-Path $script:root 'keys/leopardwm.json') | ConvertFrom-Json
@@ -72,7 +72,12 @@ Describe 'the config made from the data' {
         foreach ($e in $bound) { $r.Out | Should -Match ([regex]::Escape("`"$(ConvertTo-KitChord $e.keys leopardwm)`" = `"$($e.bind.action)`"")) }
         @($r.Out -split "`n" | Where-Object { $_ -match '^"' }).Count | Should -Be $bound.Count
         $r.Out | Should -Match '(?m)^\[hotkeys\]$'
-        $r.Out | Should -Not -Match 'window_rules'
+    }
+    It 'leaves the plain console alone by its class, the one rule every profile has (<_>)' -ForEach 'homelab', 'default', 'work' {
+        $r = LwmConfig (Config $_)
+        $r.Code | Should -Be 0
+        $r.Out | Should -Match '(?m)^\[\[window_rules\]\]\naction = "ignore"\nmatch_class = "\^ConsoleWindowClass\$"$'
+        @([regex]::Matches($r.Out, '(?m)^\[\[window_rules\]\]$')).Count | Should -Be $(if ($_ -eq 'work') { 2 } else { 1 })
     }
     It 'lets a lone column fill the screen and opens new ones at half (<_>)' -ForEach 'homelab', 'work' {
         $r = LwmConfig (Config $_)
